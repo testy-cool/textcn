@@ -80,7 +80,7 @@ def _split(args, tool):
     for key in args:
         if key not in known:
             raise _BadInput(f'Unknown field "{key}". Known: {", ".join(known)}')
-    options = {k: v for k, v in args.items() if k in schemas.OPTIONS and v is not None}
+    options = {k: v for k, v in args.items() if k in schemas.OPTIONS}
     return options, {k: v for k, v in args.items() if k not in schemas.OPTIONS}
 
 
@@ -95,6 +95,10 @@ def render(args, **kwargs) -> str:
     for index, block in enumerate(blocks):
         if not isinstance(block, dict) or set(block) != {"component", "props"}:
             return json.dumps({"error": f"blocks[{index}] needs component and props, and nothing else"})
+        if block["component"] not in schemas.COMPONENTS:
+            return json.dumps({"error": f'blocks[{index}].component must be one of: {", ".join(schemas.COMPONENTS)}'})
+        if not isinstance(block["props"], dict):
+            return json.dumps({"error": f"blocks[{index}].props must be an object"})
     return _run({"action": "render", "document": {"blocks": blocks, "options": options, "combine": True}})
 
 
@@ -107,7 +111,11 @@ def workout_tracker(args, **kwargs) -> str:
 
 
 def schema(args, **kwargs) -> str:
-    name = args.get("component") if isinstance(args, dict) else None
+    try:
+        _, rest = _split(args, schemas.SCHEMA)
+    except _BadInput as error:
+        return json.dumps({"error": str(error)})
+    name = rest.get("component")
     if name not in schemas.COMPONENTS:
         return json.dumps({"error": f'component must be one of: {", ".join(schemas.COMPONENTS)}'})
     return _run({"action": "schema", "name": name})

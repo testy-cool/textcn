@@ -23,7 +23,7 @@ const workout = {
     milestones: list(obj({ label: str }, { date: str, state: oneOf('done', 'now', 'next'), note: str }), 0),
     marker: oneOf('star', 'bracket', 'circled'),
     weekStartsOn: oneOf(0, 1),
-    today: { ...str, description: 'ISO date, shown in its month when that month is given. Not shown without calendars' },
+    today: { ...str, description: 'ISO date, shown in its month when that month is given' },
   }),
   compose: ({ months: given, sessions, progress, stats = [], volumeUnit, milestones = [], marker = 'star', weekStartsOn = 1, today }, c) => {
     const at = 'workout-tracker';
@@ -46,7 +46,7 @@ const workout = {
       if (compare(target, 0) === 0) fail(`${at}.progress.target must be above 0`);
       const caption = `${fmt(value)} of ${fmt(target)}${unit ? ` ${unit}` : ''}`;
       blocks.push(compare(value, target) > 0
-        ? { component: 'bullet', props: { title: w.progress, items: [{ label: unit ?? w.progress, value, target }] } }
+        ? { component: 'bullet', props: { ...(unit ? { title: w.progress } : {}), items: [{ label: unit || w.progress, value, target }] } }
         : { component: 'meter', props: { title: w.progress, value: ratio(value, target), caption } });
     }
 
@@ -64,6 +64,7 @@ const workout = {
       blocks.push(note(w.differ(fmt(subtract(more, less)))));
     }
 
+    const todayIn = (m) => (today?.slice(0, 7) === m.month ? Number(today.slice(8, 10)) : undefined);
     const name = (m) => `${MONTHS[m.number - 1]} ${m.year}`;
     if (c.look.charts) {
       const [first, ...rest] = months.map((m, i) => ({
@@ -71,14 +72,15 @@ const workout = {
         props: {
           year: m.year, month: m.number, weekStartsOn, marker, compact: true, weekdays: !(c.look.dense && i),
           marks: m.days.map((day) => ({ day })),
-          ...(today?.slice(0, 7) === m.month ? { today: Number(today.slice(8, 10)) } : {}),
+          ...(todayIn(m) ? { today: todayIn(m) } : {}),
         },
       }));
       first.props.title = `${w.days}, marked ${markerKey(marker, c)}`;
       blocks.push(first, ...rest);
     } else {
       const spell = ({ days }) => (days.length ? `${days.length} ${days.length === 1 ? 'day' : 'days'}: ${days.join(', ')}` : 'None');
-      blocks.push({ component: 'faq', props: { title: w.days, items: months.map((m) => ({ question: name(m), answer: spell(m) })) } });
+      blocks.push({ component: 'faq', props: { title: w.days, items: months.map((m) =>
+        ({ question: name(m), answer: spell(m) + (todayIn(m) ? `\n${w.today}: ${todayIn(m)}` : '') })) } });
     }
 
     const known = months.filter((m) => m.volume !== undefined);

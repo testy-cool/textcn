@@ -299,7 +299,7 @@ const bars = {
       ...wrap(label, w),
       ...(cw > w ? values.flatMap((v) => wrap(fmt(v), w))
         : spaced(chunk(values, Math.floor((w + 1) / (cw + 1))).map((part) => [
-          ...(c.look.charts ? columns(part, { lo: 0, hi, h: 4, cw, gap: 1 }, c.g) : []),
+          ...(c.look.bars ? columns(part, { lo: 0, hi, h: 4, cw, gap: 1 }, c.g) : []),
           part.map((v) => padStart(fmt(v), cw)).join(' '),
         ]))),
     ];

@@ -140,8 +140,14 @@ export function printJson(v, indent = '') {
 }
 // Escapes that parse back to the same text: control characters, line separators, and
 // three backticks in a row, which would end a chat message's code block.
-const quote = (s) => JSON.stringify(s)
-  .replace(/[\x7f-\x9f\u2028\u2029]|`{3,}/g, (m) => Array.from(m, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
+const quote = (s) => escaped(JSON.stringify(s));
+const escaped = (json) => json.replace(/[\x7f-\x9f\u2028\u2029]|\p{Surrogate}|`{3,}/gu, (m) =>
+  Array.from(m, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
+/** JSON given as text, with the same escapes and layout. Undefined when the text is not JSON. */
+export function jsonText(source) {
+  try { JSON.parse(source); } catch { return undefined; }
+  return escaped(source.replace(/\r\n?/g, '\n'));
+}
 
 export const unsafe = (v, path) => fail(Number.isFinite(v)
   ? `${path} is ${BigInt(v)}, a whole number JavaScript may already have rounded. Pass a string or a BigInt, or read the JSON with parseJson`

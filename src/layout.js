@@ -184,7 +184,7 @@ export const chunk = (arr, n) =>
 
 /** Sparkline rows on one scale, wrapping instead of dropping points. */
 export function spark(data, c) {
-  if (!c.look.charts) return [];
+  if (!c.look.charts) return wrap(`${c.words.order}: ${data.map(fmt).join(', ')}`, c.w);
   const lo = Math.min(0, ...data);
   const hi = Math.max(0, ...data);
   return chunk(data, Math.min(c.w, 60)).flatMap((part) =>

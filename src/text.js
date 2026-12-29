@@ -67,13 +67,28 @@ function pieces(word) {
   return out;
 }
 
+// A number with its sign, currency and brackets.
+const NUMBER = /[([]?(?:(?<![\p{L}\d])[-+−])?[$€£]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?%?[)\]]?(?!\p{M})/gu;
+export const longestNumber = (text) => maxWidth(text.match(NUMBER) ?? []);
+/** Graphemes, with each number as one piece. */
+function atoms(word) {
+  const out = [];
+  let at = 0;
+  for (const m of word.matchAll(NUMBER)) {
+    out.push(...graphemes(word.slice(at, m.index)), m[0]);
+    at = m.index + m[0].length;
+  }
+  return [...out, ...graphemes(word.slice(at))];
+}
+
 // Cut an overlong word, after punctuation such as / or - when that fills most of the line.
+// A number is never cut, even when it is wider than the line: part of an ID is a wrong ID.
 function splitLong(word, w) {
   const out = [];
   let cur = [];
   let used = 0;
-  for (const g of graphemes(word)) {
-    const gw = graphemeWidth(g);
+  for (const g of atoms(word)) {
+    const gw = width(g);
     if (used + gw > w && cur.length) {
       let cut = cur.length;
       for (let i = cur.length; i > cur.length / 2; i--) {

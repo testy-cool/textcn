@@ -65,7 +65,7 @@ They are made for WhatsApp at 28 columns, and work in every mode and with every 
 
 | Preset | Look |
 | --- | --- |
-| `minimal` | Numbers without bars |
+| `minimal` | Numbers instead of bars. Line charts, grids and calendars are still drawn |
 | `dashboard` | Bars, and a line under each title |
 | `dense` | No blank lines inside a figure |
 | `uwu` | Emoji marks and cute words. Your own text and numbers stay as they are |
@@ -115,7 +115,8 @@ Hermes reads the JSON before the plugin sees it. Whole numbers arrive exactly. A
 ## What it guarantees
 
 - No line of prose or chart is wider than the chosen width, and no emoji or accented letter is cut in half.
-- Code and JSON are the exception: `terminal`, `annotate` and the payloads of `endpoint` keep every line whole, even when it is wider. What the reader copies still runs or parses. A line longer than a whole message is an error.
+- Code and JSON are the exception: `terminal`, `annotate` and the payloads of `endpoint` keep every line whole, even when it is wider. What the reader copies still runs or parses. A line longer than a whole message is an error. A `frame` puts lines above and below code instead of a box, so no border is copied with it.
+- A number is never cut, so a long ID can be wider than a very narrow message.
 - Numbers keep every digit. JSON input with more digits than JavaScript can hold is read exactly, and sums are decimal. In the library, a whole number above 9,007,199,254,740,991 is refused because JavaScript may already have rounded it. Pass a string, a BigInt or the result of `parseJson`.
 - A `display` text such as `12.4k` is followed by the exact value: `12.4k (12,437)`.
 - Text wraps. It is never shortened with an ellipsis.
@@ -124,7 +125,7 @@ Hermes reads the JSON before the plugin sees it. Whole numbers arrive exactly. A
 
 ## Limits
 
-- Three or more backticks in a row would end the message's code block. In JSON they are escaped as `\u0060`. In other code, an invisible character is placed between them, except in Telegram and terminal mode.
+- Three or more backticks in a row would end the message's code block. In JSON they are escaped as `\u0060`. Other code with them is refused in WhatsApp and Discord mode, because textcn does not change code. Telegram and terminal mode print it. In prose, an invisible character is placed between them.
 - Long output is split into several messages, which can also split a long payload between two lines.
 - Chat apps pick their own font. Emoji, Asian text, circled numbers, block characters and Braille can come from a fallback font with another width, which shifts columns to their right. The default theme avoids emoji for this reason, and `ascii` is the safest choice.
 - In a desktop browser test, Braille came out about a quarter wider than the text around it. In chat modes `plot` leaves a fifth of the line free for that and writes its x axis labels as text.

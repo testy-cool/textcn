@@ -71,7 +71,7 @@ const spoken = {
 /** The few words textcn adds to the data. */
 export const WORDS = {
   normal: {
-    low: 'Low', high: 'high', last: 'last', today: 'today', marked: 'marked',
+    low: 'Low', high: 'high', last: 'last', order: 'In order', today: 'today', marked: 'marked',
     gap: (total, by) => `Steps add up to ${total}, result differs by ${by}`,
     progress: 'Progress', totals: 'Totals', days: 'Workout days', volume: 'Monthly volume', milestones: 'Milestones',
     sessions: 'sessions reported', distinct: 'distinct workout days',
@@ -79,7 +79,7 @@ export const WORDS = {
     missing: (names) => `No volume given for ${names}`,
   },
   uwu: {
-    low: 'Smol', high: 'big', last: 'now', today: 'today', marked: 'marked',
+    low: 'Smol', high: 'big', last: 'now', order: 'In owdew', today: 'today', marked: 'marked',
     gap: (total, by) => `Steps add up to ${total}, wesult is off by ${by}`,
     progress: 'Pwogwess', totals: 'Totaws', days: 'Wowkout days', volume: 'Monthwy vowume', milestones: 'Miwestones',
     sessions: 'sessions wepowted', distinct: 'distinct wowkout days',
@@ -87,7 +87,7 @@ export const WORDS = {
     missing: (names) => `No vowume given fow ${names}`,
   },
   plain: {
-    low: 'Lowest', high: 'highest', last: 'latest', today: 'today', marked: 'marked',
+    low: 'Lowest', high: 'highest', last: 'latest', order: 'From first to last', today: 'today', marked: 'marked',
     gap: (total, by) => `The steps add up to ${total}. The result given is different by ${by}`,
     progress: 'How far along', totals: 'In total', days: 'Days with a workout', volume: 'Amount per month', milestones: 'Big moments',
     sessions: 'workouts reported', distinct: 'different days with a workout',
@@ -97,7 +97,7 @@ export const WORDS = {
 };
 
 /**
- * Looks made for a phone. bars and charts: draw them, or give the numbers alone.
+ * Looks made for a phone. bars: draw quantities as bars. charts: draw anything at all.
  * dense: no blank lines inside a figure. underline: a line under each title.
  */
 export const PRESETS = {

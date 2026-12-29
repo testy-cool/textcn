@@ -91,6 +91,19 @@ test('bad calls return an error and reach no file or command', () => {
   results.forEach((r, i) => assert.match(r.error, said[i]));
 });
 
+test('calls that break the advertised schema are refused', () => {
+  const calls = [];
+  for (const field of ['mode', 'preset', 'plain', 'width']) for (const value of [null, [], 'nope']) {
+    calls.push(['textcn_render', { blocks: [rank], [field]: value }], ['textcn_workout_tracker', { ...workout, [field]: value }]);
+  }
+  for (const field of Object.keys(recipes['workout-tracker'].schema.properties)) calls.push(['textcn_workout_tracker', { ...workout, [field]: null }]);
+  calls.push(
+    ['textcn_schema', { component: 'rank', preset: 'uwu' }], ['textcn_schema', { component: null }], ['textcn_schema', {}],
+    ['textcn_render', { blocks: [{ ...rank, component: 'GraphRank' }] }], ['textcn_render', { blocks: [{ ...rank, props: null }] }],
+    ['textcn_render', { blocks: [{ ...rank, props: [] }] }], ['textcn_render', { blocks: Array(21).fill(rank) }]);
+  host(...calls).results.forEach((r, i) => assert.deepEqual(Object.keys(r), ['error'], JSON.stringify(calls[i]).slice(-80)));
+});
+
 test('the renderer process cannot read other files, write files or start programs', () => {
   const probe = `
     const { readFileSync, writeFileSync } = await import('node:fs');

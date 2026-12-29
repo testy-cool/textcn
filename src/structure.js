@@ -211,10 +211,11 @@ const frame = {
     // A box takes four columns. When its child needs them, lines above and below take its place.
     let kind = !c.look.charts ? 'none' : wanted === 'box' && child && c.w - 4 < MIN_WIDTH ? 'rule' : wanted;
     const inner = kind === 'box' ? c.w - 4 : c.w;
+    const before = c.kept.blocks;
     const lines = child ? c.child(child, inner) : wrap(t, inner);
     if (kind === 'none') return lines;
-    // Code keeps its long lines, and a box around those would run off the screen.
-    if (maxWidth(lines) > inner) kind = 'rule';
+    // A box would add its border to every line of code that is copied, and a long number would break it.
+    if (c.kept.blocks > before || maxWidth(lines) > inner) kind = 'rule';
     const w = Math.min(maxWidth(lines), c.w);
     if (kind === 'rule') return [c.g.rule.repeat(w), ...lines, c.g.rule.repeat(w)];
     const [tl, tr, bl, br, h, v] = c.g.box;

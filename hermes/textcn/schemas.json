@@ -188,7 +188,7 @@
           },
           "today": {
             "type": "string",
-            "description": "ISO date, shown in its month when that month is given. Not shown without calendars"
+            "description": "ISO date, shown in its month when that month is given"
           }
         },
         "required": [

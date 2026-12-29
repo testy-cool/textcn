@@ -63,12 +63,12 @@ test('bad input exits with 2 and names the field', () => {
 });
 
 test('data cannot close the fence', () => {
-  const props = { lines: ['echo ```', '````', 'a\\b `c`'] };
   for (const mode of ['whatsapp', 'discord']) {
-    const out = render('terminal', props, { mode });
-    assert.equal(out.split('```').length, 3, mode);
+    assert.equal(render('callout', { body: 'echo ``` and ````' }, { mode }).split('```').length, 3, mode);
+    assert.throws(() => render('terminal', { lines: ['echo ```'] }, { mode }), /three backticks .* does not change code/);
   }
-  assert.ok(render('terminal', props, { mode: 'telegram' }).includes('a\\\\b \\`c\\`'));
+  const props = { lines: ['echo ```', 'a\\b `c`'] };
+  assert.ok(render('terminal', props, { mode: 'telegram' }).includes('echo \\`\\`\\`\na\\\\b \\`c\\`'));
 });
 
 test('long output splits into fenced messages within the limit', () => {

@@ -45,6 +45,11 @@ try:
     assert "rank" == call("textcn_schema", '{"component":"rank"}')["name"]
     refused = call("textcn_render", '{"blocks":[{"component":"rank","props":{"items":[{"label":"a","value":"x"}]}}]}')
     assert "must be a number" in refused["error"], refused
+    for name, text in (
+        ("textcn_render", '{"mode":null,"blocks":[{"component":"meter","props":{"value":0.5}}]}'),
+        ("textcn_schema", '{"component":"rank","preset":"uwu"}'),
+    ):
+        assert "error" in call(name, text), text
     print(workout["messages"][0])
     print("\nok: loaded by Hermes, 3 tools offered, workout drawn in one call, large ID exact, bad input refused")
 finally:

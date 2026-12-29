@@ -59,14 +59,14 @@ const gantt = {
       const n = filled(r.complete ?? 0, b - a);
       return [
         ...(r.complete === undefined ? wrap(r.label, w) : ends(r.label, `${pct(r.complete)} done`, w)),
-        ...(c.look.charts ? [c.g.track.repeat(a) + c.g.fill.repeat(n) + c.g.left.repeat(b - a - n) + c.g.track.repeat(cells - b)] : []),
+        ...(c.look.bars ? [c.g.track.repeat(a) + c.g.fill.repeat(n) + c.g.left.repeat(b - a - n) + c.g.track.repeat(cells - b)] : []),
         ...wrap(compare(r.a, r.b) === 0 ? say(r.a) : `${say(r.a)} to ${say(r.b)}`, w),
       ];
     });
     return spaced([
       ...bodies,
       [
-        ...(c.look.charts ? facts([`${c.g.fill} done`, `${c.g.left} left`], c.w) : []),
+        ...(c.look.bars ? facts([`${c.g.fill} done`, `${c.g.left} left`], c.w) : []),
         ...(now === null ? [] : wrap(`Now: ${say(now)}`, c.w)),
         ...(ticks ? wrap(`Scale: ${ticks.join(', ')}`, c.w) : []),
       ],

@@ -482,6 +482,9 @@ READS
 12,400
 this week  +18%
 
+From first to last: 4, 5, 5,
+6, 8, 7, 9, 8, 11, 10, 12,
+14
 Lowest 4, highest 14, latest
 14
 ```
@@ -577,6 +580,8 @@ images  54
 ```
 LATENCY
 
+From first to last: 2, 3, 4,
+3, 6, 5, 8, 7, 9, 6, 10, 8
 Lowest 2, highest 10, latest
 8
 12 readings

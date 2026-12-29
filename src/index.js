@@ -4,11 +4,11 @@
 import { charts } from './charts.js';
 import { content } from './content.js';
 import { InputError, MIN_WIDTH, fail, spaced } from './layout.js';
-import { Exact, settle, unsafe } from './number.js';
+import { Exact, jsonText, settle, unsafe } from './number.js';
 import { recipes } from './recipes.js';
 import { check } from './schema.js';
 import { structure } from './structure.js';
-import { clean, maxWidth, width, wrap } from './text.js';
+import { clean, longestNumber, maxWidth, width, wrap } from './text.js';
 import { ASCII, PRESETS, THEMES, WORDS } from './themes.js';
 import { parseDate, time } from './time.js';
 
@@ -43,8 +43,9 @@ export function resolve(name) {
 function cleanProps(slug, props) {
   const { raw = [], code = [] } = definitions[slug] ?? {};
   if (!props || typeof props !== 'object' || Array.isArray(props)) return props;
+  const given = (k, v) => (!raw.includes(k) ? undefined : typeof v === 'object' ? v : typeof v === 'string' ? jsonText(v) : undefined);
   return Object.fromEntries(Object.entries(props).map(([k, v]) =>
-    [clean(k), raw.includes(k) && typeof v === 'object' ? v : deepClean(v, `${slug}.${k}`, code.includes(k) ? '\t' : undefined)]));
+    [clean(k), given(k, v) ?? deepClean(v, `${slug}.${k}`, code.includes(k) ? '\t' : undefined)]));
 }
 
 function deepClean(v, path, tab) {
@@ -67,7 +68,7 @@ function settings(options) {
   }
   const { mode: name = 'whatsapp', theme = 'quiet', charset = 'unicode', now = Date.now(), preset, plain } = options;
   const mode = pick(MODES, name, 'mode');
-  const w = options.width instanceof Exact ? settle(options.width) : options.width ?? mode.width;
+  const w = options.width === undefined ? mode.width : options.width instanceof Exact ? settle(options.width) : options.width;
   if (!Number.isInteger(w) || w < MIN_WIDTH || w > MAX_WIDTH) fail(`width must be a whole number from ${MIN_WIDTH} to ${MAX_WIDTH}`);
   if (preset !== undefined && options.theme !== undefined) fail('preset already sets the theme. Leave one of them out');
   if (plain !== undefined && typeof plain !== 'boolean') fail('plain must be true or false');
@@ -113,7 +114,8 @@ function draw(name, input, c) {
     .map((l) => (def.keepSpaces || c.kept.has(l) ? l : l.replace(/[ \u2800]+$/, '')));
   if (c.look.dense && c.kept.blocks === before) body = body.filter(Boolean);
   const lines = titled(def.heading ? def.heading(props) : props.title, body, c);
-  const wide = lines.find((l) => width(l) > c.w && !c.kept.has(l));
+  // Code and long numbers are never cut, so only they may be wider than the message.
+  const wide = lines.find((l) => width(l) > c.w && !c.kept.has(l) && longestNumber(l) <= c.w / 2);
   if (wide !== undefined) throw new Error(`${slug} drew a line wider than ${c.w} columns. This is a textcn bug`);
   return lines;
 }
@@ -129,7 +131,7 @@ function drawRecipe(name, input, c) {
 export const renderLines = (component, props, options = {}) =>
   draw(component, props, settings(options));
 
-// Three backticks in the data would end the fence early.
+// Three backticks in prose would end the fence early. pack refuses them in code.
 const guard = (s) => s.replace(/`{3,}/g, (run) => run.match(/`{1,2}/g).join('\u200b'));
 const fenced = (lines, mode) => {
   const body = lines.join('\n');
@@ -139,6 +141,10 @@ const fenced = (lines, mode) => {
 
 /** Lines as messages, each within the app's length limit. */
 function pack(lines, c) {
+  if (c.mode.fence && !c.mode.escape && lines.some((l) => c.kept.has(l) && l.includes('```'))) {
+    fail('The code holds three backticks in a row, which would end the code block of the message. '
+      + 'textcn does not change code. Use telegram or terminal mode, or send the code as a file');
+  }
   let rest = lines;
   const out = [];
   while (rest.length) {

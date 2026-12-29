@@ -45,5 +45,5 @@
   "calendar": "Month grid with star, bracket or circled marks and the labels below. One row per weekday under 21 columns",
   "timer": "Snapshot with its start and the time it was taken",
   "countdown": "Snapshot with its end and the time it was taken",
-  "frame": "Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns"
+  "frame": "Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns, and always around code"
 }

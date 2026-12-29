@@ -51,7 +51,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphCalendar | `calendar` | Month grid with star, bracket or circled marks and the labels below. One row per weekday under 21 columns | **year**, **month**, title, weekStartsOn, today, marks, marker, compact, weekdays |
 | GraphTimer | `timer` | Snapshot with its start and the time it was taken | title, kind, at, now, caption |
 | GraphCountdown | `countdown` | Snapshot with its end and the time it was taken | **to**, title, now, done, caption |
-| Graph | `frame` | Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns | title, text, child, frame |
+| Graph | `frame` | Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns, and always around code | title, text, child, frame |
 
 ## Left out because it is not text
 
