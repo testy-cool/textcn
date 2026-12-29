@@ -231,16 +231,18 @@ export function plotGrid(data, { cols, rows, lo, hi, area }, g) {
   };
 }
 
-/** Bin label for each heat level above zero, matching heatLevel. */
-export const heatLevel = (v, max) => (v <= 0 ? 0 : Math.min(4, Math.ceil((v / max) * 4)));
+// Highest value in each heat level. The marks and their key both read it, so they cannot disagree.
+const heatTop = (k, max) => (k === 4 ? max : Number.isInteger(max) ? (k * max) / 4 : calc((k * max) / 4));
+export const heatLevel = (v, max) => (v <= 0 ? 0 : [1, 2, 3].find((k) => v <= heatTop(k, max)) ?? 4);
+/** Key for the heat levels in use. */
 export function heatKey(values, g) {
   const max = Math.max(...values);
   const key = [`${g.heat[0]} 0`];
   if (max <= 0) return key;
   const whole = values.every(Number.isInteger);
   for (let k = 1; k <= 4; k++) {
-    const top = whole ? Math.floor((k * max) / 4) : calc((k * max) / 4);
-    const low = whole ? Math.floor(((k - 1) * max) / 4) + 1 : null;
+    const top = whole ? Math.floor(heatTop(k, max)) : heatTop(k, max);
+    const low = whole ? Math.floor(heatTop(k - 1, max)) + 1 : null;
     if (whole && low > top) continue;
     const label = !whole ? `up to ${fmt(top)}` : low === top ? fmt(top) : `${fmt(low)}-${fmt(top)}`;
     key.push(`${g.heat[k]} ${label}`);

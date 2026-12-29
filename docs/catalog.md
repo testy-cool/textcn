@@ -48,7 +48,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphHeatmap | `heatmap` | Height shows the level, with a numeric key | **columns**, **rows**, title, palette |
 | GraphActivity | `activity` | Weekday by week grid, key, total and busiest day | **days**, title, palette, weekStartsOn, caption |
 | GraphUptime | `uptime` | One mark per day, share up and day counts | **days**, title, from, to |
-| GraphCalendar | `calendar` | Month grid with marked days listed below | **year**, **month**, title, weekStartsOn, today, marks |
+| GraphCalendar | `calendar` | Month grid with marked days listed below. One row per weekday under 21 columns | **year**, **month**, title, weekStartsOn, today, marks |
 | GraphTimer | `timer` | Snapshot with its start and the time it was taken | title, kind, at, now, caption |
 | GraphCountdown | `countdown` | Snapshot with its end and the time it was taken | **to**, title, now, done, caption |
 | Graph | `frame` | Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns | title, text, child, frame |

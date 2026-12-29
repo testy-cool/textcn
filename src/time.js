@@ -1,7 +1,7 @@
 // MDXCN graph components about dates: gantt, calendar, timer, countdown. All times are UTC.
 import { bool, either, list, num, obj, oneOf, str, text, unit } from './schema.js';
 import { wrap } from './text.js';
-import { BAR_MAX, calc, cellsIn, ends, facts, fail, fmt, pairs, pct, spaced } from './layout.js';
+import { BAR_MAX, calc, cellsIn, ends, facts, fail, filled, fmt, hang, pairs, pct, spaced } from './layout.js';
 
 const title = { title: str };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -20,10 +20,9 @@ export function day(t) {
   const d = new Date(t);
   return `${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 }
-const moment = (t) => `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 
 // Minutes, then seconds and milliseconds only when they are not zero.
-const exactMoment = (t) => {
+const moment = (t) => {
   const iso = new Date(t).toISOString();
   const cut = t % 60000 === 0 ? 16 : t % 1000 === 0 ? 19 : 23;
   return `${iso.slice(0, cut).replace('T', ' ')} UTC`;
@@ -47,14 +46,16 @@ const gantt = {
     const now = progress === undefined ? null : read(progress, 'gantt.progress');
     const lo = dated ? Math.min(...rows.map((r) => r.a)) : 0;
     const hi = dated ? Math.max(...rows.map((r) => r.b)) : 1;
-    const say = dated ? (t) => (t % 86400000 ? exactMoment(t) : day(t)) : (v) => `${fmt(calc(v * 100))}%`;
+    const say = dated ? (t) => (t % 86400000 ? moment(t) : day(t)) : (v) => `${fmt(calc(v * 100))}%`;
     const at = (v, cells) => (hi === lo ? 0 : Math.round(((v - lo) / (hi - lo)) * cells));
     const w = Math.min(c.w, BAR_MAX);
     const cells = cellsIn(w, c.g.fill);
     const bodies = rows.map((r) => {
       let [a, b] = [at(r.a, cells), at(r.b, cells)];
-      if (a === b) { a = Math.min(a, cells - 1); b = a + 1; }
-      const n = Math.round((b - a) * (r.complete ?? 0));
+      // A partly done task needs a done cell and a left cell, however short it is.
+      const least = r.complete > 0 && r.complete < 1 ? 2 : 1;
+      while (b - a < least) { if (b < cells) b++; else a--; }
+      const n = filled(r.complete ?? 0, b - a);
       return [
         ...(r.complete === undefined ? wrap(r.label, w) : ends(r.label, `${pct(r.complete)} done`, w)),
         c.g.track.repeat(a) + c.g.fill.repeat(n) + c.g.left.repeat(b - a - n) + c.g.track.repeat(cells - b),
@@ -94,7 +95,14 @@ const calendar = {
     if (today !== undefined) days.unshift([String(today), 'today']);
     const notes = days.length ? pairs(days, c.w) : [];
     if (c.w < 21) {
-      return spaced([[...head, ...wrap(`${count} days, starts on ${WEEKDAYS[first]}`, c.w)], notes]);
+      // No room for seven columns: one row per weekday with its dates.
+      const rows = Array.from({ length: 7 }, (_, i) => {
+        const wd = (i + weekStartsOn) % 7;
+        const dates = [];
+        for (let d = 1 + ((wd - first + 7) % 7); d <= count; d += 7) dates.push(`${d}${marked.has(d) ? '*' : ''}`);
+        return hang(`${WEEKDAYS[wd].slice(0, 2)} `, dates.join(' '), c.w);
+      });
+      return spaced([head, rows.flat(), notes]);
     }
     // 28 columns fit [18] for today. Below that, today is only in the list under the month.
     const wide = c.w >= 28;
@@ -127,14 +135,18 @@ const clock = (value, c, path) => {
   const own = value === undefined ? c.now : parseDate(value, path);
   return c.fixed ? c.now : own;
 };
+/** The computer's clock in whole seconds, but never before a moment that has already passed. */
+const live = (value, c, now, then = 0) =>
+  (c.fixed || value !== undefined ? now : Math.max(Math.floor(now / 1000) * 1000, Math.min(then, now)));
 const timer = {
   schema: obj({}, { ...title, kind: oneOf('elapsed', 'ago', 'clock'), at: str, now: str, caption: str }),
   render: ({ kind = 'elapsed', at, now: fixed, caption }, c) => {
-    const now = clock(fixed, c, 'timer.now');
+    const read = clock(fixed, c, 'timer.now');
     const tail = caption ? wrap(caption, c.w) : [];
-    if (kind === 'clock') return [...wrap(moment(now), c.w), ...tail];
+    if (kind === 'clock') return [...wrap(moment(live(fixed, c, read)), c.w), ...tail];
     if (at === undefined) fail('timer.at is missing');
     const then = parseDate(at, 'timer.at');
+    const now = live(fixed, c, read, then);
     if (then > now) fail('timer.at is in the future. Use countdown');
     return spaced([
       [...wrap(span(now - then) + (kind === 'ago' ? ' ago' : ''), c.w), ...tail],
@@ -146,8 +158,8 @@ const timer = {
 const countdown = {
   schema: obj({ to: str }, { ...title, now: str, done: str, caption: str }),
   render: ({ to, now: fixed, done = 'done', caption }, c) => {
-    const now = clock(fixed, c, 'countdown.now');
     const end = parseDate(to, 'countdown.to');
+    const now = live(fixed, c, clock(fixed, c, 'countdown.now'), end);
     const over = end <= now;
     return spaced([
       over ? wrap(caption ? `${caption}: ${done}` : done, c.w) : [...wrap(span(end - now), c.w), ...(caption ? wrap(caption, c.w) : [])],

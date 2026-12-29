@@ -8,7 +8,7 @@ import { check } from './schema.js';
 import { structure } from './structure.js';
 import { clean, maxWidth, wrap } from './text.js';
 import { ASCII, THEMES } from './themes.js';
-import { time } from './time.js';
+import { parseDate, time } from './time.js';
 
 export { InputError, MIN_WIDTH } from './layout.js';
 export { graphemes, width, wrap } from './text.js';
@@ -34,6 +34,14 @@ export function resolve(name) {
   return slug;
 }
 
+// Data a component prints as JSON stays as given. JSON.stringify escapes its control characters.
+function cleanProps(slug, props) {
+  const raw = definitions[slug].raw ?? [];
+  if (!props || typeof props !== 'object' || Array.isArray(props)) return props;
+  return Object.fromEntries(Object.entries(props).map(([k, v]) =>
+    [clean(k), raw.includes(k) && typeof v === 'object' ? v : deepClean(v)]));
+}
+
 function deepClean(v) {
   if (typeof v === 'string') return clean(v);
   if (Array.isArray(v)) return v.map(deepClean);
@@ -54,13 +62,14 @@ function settings(options) {
   const w = options.width ?? mode.width;
   if (!Number.isInteger(w) || w < MIN_WIDTH || w > MAX_WIDTH) fail(`width must be a whole number from ${MIN_WIDTH} to ${MAX_WIDTH}`);
   const g = pick({ unicode: pick(THEMES, theme, 'theme'), ascii: ASCII }, charset, 'charset');
-  const at = new Date(now).getTime();
-  if (Number.isNaN(at)) fail('now must be a date');
+  const at = typeof now === 'string' ? parseDate(now, 'now') : now instanceof Date ? now.getTime() : now;
+  if (typeof at !== 'number' || Number.isNaN(new Date(at).getTime())) fail('now must be an ISO date, a Date or milliseconds');
   return { mode, w, g, now: at, fixed: options.now !== undefined, chat: mode.fence };
 }
 
-function draw(name, props, c) {
+function draw(name, input, c) {
   const slug = resolve(name);
+  const props = cleanProps(slug, input);
   const def = definitions[slug];
   const error = check(def.schema, props, slug);
   if (error) fail(error);
@@ -77,7 +86,7 @@ function draw(name, props, c) {
 
 /** Lines of one component, without a fence. */
 export const renderLines = (component, props, options = {}) =>
-  draw(component, deepClean(props), settings(options));
+  draw(component, props, settings(options));
 
 // Three backticks in the data would end the fence early.
 const guard = (s) => s.replace(/`(?=`)/g, '`\u200b');
@@ -90,7 +99,7 @@ const fenced = (lines, mode) => {
 /** One component as an array of messages, each within the app's length limit. */
 export function renderMessages(component, props, options = {}) {
   const c = settings(options);
-  let rest = draw(component, deepClean(props), c);
+  let rest = draw(component, props, c);
   const out = [];
   while (rest.length) {
     let n = rest.length;

@@ -201,6 +201,7 @@ const invoice = {
 
 const frame = {
   keepSpaces: true,
+  raw: ['child'], // cleaned when the child is drawn
   schema: obj({}, {
     ...title, text: str, child: obj({ component: str, props: { type: 'object' } }), frame: oneOf('none', 'rule', 'box'),
   }),

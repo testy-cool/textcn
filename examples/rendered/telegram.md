@@ -597,7 +597,7 @@ Sun ·
 
 Total 26, most 12 on Jun 4, 2026
 
-Jun – Aug
+First week of June
 ```
 
 ## uptime

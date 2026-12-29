@@ -114,16 +114,20 @@ const env = {
   })),
 };
 
+// JSON.stringify leaves these control characters and line separators as they are.
+const printJson = (v) => JSON.stringify(v, null, 2)
+  .replace(/[\x7f-\x9f\u2028\u2029]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`);
 const payload = either(str, { type: ['object', 'array'] });
 const endpoint = {
   keepSpaces: true,
+  raw: ['request', 'response'],
   schema: obj({ method: str, path: str }, {
     ...title, description: str, request: payload, response: payload,
     params: list(obj({ name: str }, { type: str, description: str, required: bool })),
   }),
   render: ({ method, path, description, params = [], request, response }, c) => {
     const code = (label, v) => (v === undefined ? []
-      : [label, ...indent(wrapCodeBlock(typeof v === 'string' ? v : JSON.stringify(v, null, 2), c.w - 2))]);
+      : [label, ...indent(wrapCodeBlock(typeof v === 'string' ? v : printJson(v), c.w - 2))]);
     return spaced([
       [...wrap(`${method} ${path}`, c.w), ...(description ? wrap(description, c.w) : [])],
       params.flatMap((p) => [

@@ -66,8 +66,9 @@ const slope = {
     const [aw, bw, dw] = [a, b, d].map(maxWidth);
     const change = items.map((_, n) =>
       `${padStart(a[n], aw)} ${c.g.arrow} ${padStart(b[n], bw)}  ${padStart(d[n], dw)}`);
-    const head = fromLabel !== undefined && toLabel !== undefined
-      ? wrap(`${fromLabel} ${c.g.arrow} ${toLabel}, change`, c.w) : [];
+    const named = [fromLabel, toLabel].map((l) => l !== undefined);
+    const head = named[0] && named[1] ? wrap(`${fromLabel} ${c.g.arrow} ${toLabel}, change`, c.w)
+      : named[0] ? wrap(`From: ${fromLabel}`, c.w) : named[1] ? wrap(`To: ${toLabel}`, c.w) : [];
     const kw = maxWidth(items.map((i) => accent(i, c)));
     const inline = kw + 2 + width(change[0]) <= c.w && !items.some((i) => i.label.includes('\n'));
     return spaced([head, items.flatMap((i, n) => (inline ? [`${padEnd(accent(i, c), kw)}  ${change[n]}`]
@@ -228,7 +229,7 @@ const plot = {
     if (fromTo) out.push(...wrap(`${names[0]} to ${names[1]}`, c.w));
     const listed = values || (!fits && !fromTo && names.length === data.length);
     if (listed) out.push('', ...pairs(data.map((v, i) => [names.length === data.length ? names[i] : String(i + 1), fmt(v)]), c.w, { right: true }));
-    else if (!fits && !fromTo) out.push(...wrap(`X axis: ${names.join(', ')}`, c.w));
+    if (!fits && !fromTo && names.length !== data.length) out.push(...wrap(`X axis: ${names.join(', ')}`, c.w));
     return [...out, '', ...wrap(range(data), c.w), ...(caption ? wrap(caption, c.w) : [])];
   },
 };
