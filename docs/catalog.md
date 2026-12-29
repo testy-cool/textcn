@@ -8,7 +8,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | Callout | `callout` | Kind and optional title on the first line | **body**, title, type |
 | Quote | `quote` | Quotation marks, then author and source | **body**, title, by, source |
 | Steps | `steps` | Numbered, with done, now and next marks | **items**, title |
-| Terminal | `terminal` | Lines as typed. Long ones continue on an indented line | **lines**, title |
+| Terminal | `terminal` | Lines as typed, every space kept. Long ones continue on an indented line | **lines**, title |
 | Changelog | `changelog` | Items grouped under Added, Changed, Fixed and so on | **version**, **items**, title, date |
 | Annotate | `annotate` | Numbered gutter. Wide code gets narrower indents with the same nesting | **code**, **notes**, title |
 | Decision | `decision` | Chosen, rejected and open options, each with its reason | **options**, title, status, date, note |
@@ -24,7 +24,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphBoard | `board` | Sections in chat, side by side from 60 columns | **columns**, title |
 | GraphStat | `stat` | Right-aligned numbers with labels | **items**, title |
 | GraphSpec | `spec` | Aligned label and value rows | **rows**, title |
-| GraphCheck | `check` | Checkboxes with notes and sub-tasks | **items**, title |
+| GraphCheck | `check` | Checkboxes with notes and sub-tasks, numbered levels when very deep | **items**, title |
 | GraphDiff | `diff` | Plus and minus rows with aligned values and a total | **rows**, title, footer |
 | GraphKpi | `kpi` | Number, context, sparkline and its range | **value**, title, label, hint, data |
 | GraphTable | `table` | Aligned columns, or one labelled record per row when too narrow | **headers**, **rows**, title, align, footer |
@@ -43,7 +43,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphPlot | `plot` | Braille line or area chart with axis labels | **data**, title, labels, caption, style, height, values |
 | GraphMeter | `meter` | Bar and percentage | **value**, title, caption |
 | GraphWaffle | `waffle` | 100 cells and the percentage | **value**, title, caption |
-| GraphCells | `cells` | Filled and empty cells | **items**, title |
+| GraphCells | `cells` | Filled and empty cells. Rows too long for the line split into column ranges | **items**, title |
 | GraphBars | `bars` | Two column charts on one shared scale, with values | **from**, **to**, title |
 | GraphHeatmap | `heatmap` | Height shows the level, with a numeric key | **columns**, **rows**, title, palette |
 | GraphActivity | `activity` | Weekday by week grid, key, total and busiest day | **days**, title, palette, weekStartsOn, caption |
@@ -51,7 +51,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphCalendar | `calendar` | Month grid with marked days listed below | **year**, **month**, title, weekStartsOn, today, marks |
 | GraphTimer | `timer` | Snapshot with its start and the time it was taken | title, kind, at, now, caption |
 | GraphCountdown | `countdown` | Snapshot with its end and the time it was taken | **to**, title, now, done, caption |
-| Graph | `frame` | Optional rule or box around text or another component | title, text, child, frame |
+| Graph | `frame` | Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns | title, text, child, frame |
 
 ## Left out because it is not text
 

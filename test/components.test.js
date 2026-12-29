@@ -36,7 +36,7 @@ test('every upstream component has a renderer, a named export and an example', (
 for (const slug of slugs) {
   test(`${slug}: fits and keeps its text at every width, theme and charset`, () => {
     for (const w of WIDTHS) {
-      const props = slug === 'frame' && w < 16 ? { ...fixtures.frame, frame: 'rule' } : fixtures[slug];
+      const props = fixtures[slug];
       for (const theme of Object.keys(THEMES)) {
         for (const charset of ['unicode', 'ascii']) {
           const lines = renderLines(slug, props, { width: w, theme, charset });

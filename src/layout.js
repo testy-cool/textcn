@@ -2,6 +2,7 @@
 import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
 
 export const BAR_MAX = 40;
+export const MIN_WIDTH = 12;
 
 export class InputError extends Error {}
 export const fail = (message) => { throw new InputError(message); };
@@ -11,6 +12,22 @@ export const fmt = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits
 /** Drop binary floating point noise from a computed number. */
 export const calc = (n) => Number(n.toPrecision(12));
 export const signed = (n) => (n > 0 ? '+' : '') + fmt(n);
+
+/** a - b as an exact signed decimal, with thousands separators. */
+export function difference(a, b) {
+  const parts = [a, b].map((n) => {
+    const [digits, exp = 0] = String(n).split('e');
+    const [whole, frac = ''] = digits.split('.');
+    return { units: BigInt(whole + frac), scale: frac.length - Number(exp) };
+  });
+  const scale = Math.max(0, ...parts.map((p) => p.scale));
+  const [x, y] = parts.map((p) => p.units * 10n ** BigInt(scale - p.scale));
+  const d = x - y;
+  const text = String(d < 0n ? -d : d).padStart(scale + 1, '0');
+  const whole = text.slice(0, text.length - scale).replace(/\B(?=(\d{3})+$)/g, ',');
+  const frac = text.slice(text.length - scale).replace(/0+$/, '');
+  return (d > 0n ? '+' : d < 0n ? '-' : '') + whole + (scale && frac ? `.${frac}` : '');
+}
 export const show = (v) => (typeof v === 'number' ? fmt(v) : v);
 
 /** Percentage to one decimal. Only a true whole reads 100%, only a true zero reads 0%. */

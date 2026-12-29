@@ -130,7 +130,7 @@ test('timer and countdown state exact spans and when they were taken', () => {
   assert.match(lines('timer', { at: '2026-01-01T02:00+02:00' }, { now: '2026-01-01T00:04:09Z' }).join('\n'), /^4m 9s$/m);
   const c = (now) => lines('countdown', { ...fixtures.countdown, now }).join('\n');
   assert.match(c('2026-12-29T18:00:00Z'), /^2d 6h 0m$/m);
-  assert.match(c('2027-01-01T00:00:00Z'), /^open$/m);
+  assert.match(c('2027-01-01T00:00:00Z'), /^until launch: open$/m);
 });
 
 test('gantt accepts dates', () => {

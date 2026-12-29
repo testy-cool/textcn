@@ -50,7 +50,7 @@ Every component has a named export. `check` is exported as `checklist`.
 | `width` | 12 to 200 columns | 28, 32, 40 or 72 by mode |
 | `theme` | `quiet`, `light` (thin bars), `playful` (emoji) | `quiet` |
 | `charset` | `unicode`, `ascii` (`--ascii`) | `unicode` |
-| `now` | ISO time for `timer` and `countdown` | the current time |
+| `now` | ISO time for `timer` and `countdown`. Replaces `now` in their props | `now` in the props, else the current time |
 
 Telegram output is escaped for `parse_mode: MarkdownV2`. The other modes need no parse mode.
 

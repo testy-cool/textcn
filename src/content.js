@@ -34,8 +34,9 @@ const steps = {
 };
 
 const terminal = {
+  keepSpaces: true,
   schema: obj({ lines: list(str) }, title),
-  render: ({ lines }, c) => lines.flatMap((l) => wrapCodeBlock(l, c.w)),
+  render: ({ lines }, c) => lines.flatMap((l) => wrapCodeBlock(l, c.w, true)),
 };
 
 const KINDS = ['added', 'changed', 'deprecated', 'removed', 'fixed', 'security'];
@@ -50,6 +51,7 @@ const changelog = {
 
 const MARK = /\s*(?:\/\/|#|--|;|\/\*|<!--)\s*\((\d+)\)\s*(?:\*\/|-->)?\s*$/;
 const annotate = {
+  keepSpaces: true,
   schema: obj({ code: str, notes: list(str) }, title),
   render: ({ code, notes }, c) => {
     const seen = new Set();
@@ -64,7 +66,7 @@ const annotate = {
         seen.add(n);
       }
       return wrapCode(line, c.w - gutter)
-        .map((l, i) => (n && !i ? `[${n}]`.padEnd(gutter) : ' '.repeat(gutter)) + l);
+        .map((l, i) => (n && !i ? `[${n}]`.padEnd(gutter) : l && ' '.repeat(gutter)) + l);
     });
     notes.forEach((_, i) => { if (!seen.has(i + 1)) fail(`annotate.notes[${i}] has no (${i + 1}) marker in the code`); });
     return [...lines, '', ...notes.flatMap((n, i) => hang(`[${i + 1}]`.padEnd(gutter), n, c.w))];
@@ -114,6 +116,7 @@ const env = {
 
 const payload = either(str, { type: ['object', 'array'] });
 const endpoint = {
+  keepSpaces: true,
   schema: obj({ method: str, path: str }, {
     ...title, description: str, request: payload, response: payload,
     params: list(obj({ name: str }, { type: str, description: str, required: bool })),

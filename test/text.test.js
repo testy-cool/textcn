@@ -26,7 +26,7 @@ test('wrap fills lines, splits long words and loses nothing', () => {
 
 test('code keeps indentation and spacing', () => {
   assert.deepEqual(wrapCode('  a  b', 10), ['  a  b']);
-  assert.deepEqual(wrapCode('    return value', 13), ['    return', '      value']);
+  assert.deepEqual(wrapCode('    return value', 13), ['    return ', '      value']);
   // Too long for the next line as well: cut where the line ends.
   assert.deepEqual(wrapCode('    return value_one', 14), ['    return val', '      ue_one']);
   assert.deepEqual(wrapCodeBlock('a\n\n  b\n', 9), ['a', '', '  b']);

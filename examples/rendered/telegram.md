@@ -40,7 +40,7 @@ Install
 ```
 Shell
 
-$ pnpm dlx shadcn@latest add
+$ pnpm dlx shadcn@latest add 
     @mdxcn/all
 ✓ 51 files written
 ```
@@ -69,7 +69,7 @@ Fixed
 retry.py
 
 [1] def fetch(url, times=3):
-      for attempt in
+      for attempt in 
           range(times):
         try:
           return get(url)
@@ -485,7 +485,7 @@ LATENCY
 
 ▂▂▃▂▅▄▆▆▇▅█▆
 Low 2, high 10, last 8
-last point is the accent
+12 readings
 ```
 
 ## plot

@@ -2,7 +2,7 @@
 import { bool, either, list, num, obj, oneOf, pos, str, text, unit, visualOnly } from './schema.js';
 import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
 import {
-  BAR_MAX, accent, bar, barRows, beside, calc, cellsIn, chunk, columns, ends, facts, fail, filled, fmt,
+  BAR_MAX, accent, bar, barRows, beside, calc, cellsIn, chunk, columns, difference, facts, fail, filled, fmt,
   heatKey, heatLevel, indent, pairs, pct, plotGrid, range, sameLength, show, signed, spaced, spark, table,
 } from './layout.js';
 import { parseDate, day } from './time.js';
@@ -61,7 +61,7 @@ const slope = {
   schema: obj({ items: list(obj({ label: str, from: num, to: num }, { accent: bool })) },
     { ...title, fromLabel: text, toLabel: text }),
   render: ({ items, fromLabel, toLabel }, c) => {
-    const [a, b, d] = [(i) => fmt(i.from), (i) => fmt(i.to), (i) => signed(calc(i.to - i.from))]
+    const [a, b, d] = [(i) => fmt(i.from), (i) => fmt(i.to), (i) => difference(i.to, i.from)]
       .map((f) => items.map(f));
     const [aw, bw, dw] = [a, b, d].map(maxWidth);
     const change = items.map((_, n) =>
@@ -260,8 +260,13 @@ const cells = {
     const gw = width(c.g.fill);
     const long = Math.max(...i.cells.map((r) => r.length));
     const gap = gw === 1 && long * 2 - 1 <= c.w ? ' ' : '';
-    if (long * gw > c.w) fail(`cells: "${i.label}" has rows of ${long} cells, ${Math.floor(c.w / gw)} fit in ${c.w} columns`);
-    return [...wrap(i.label, c.w), ...i.cells.map((r) => r.map((v) => (v ? c.g.fill : c.g.track)).join(gap))];
+    const draw = (rows) => rows.map((r) => r.map((v) => (v ? c.g.fill : c.g.track)).join(gap));
+    const per = Math.floor(c.w / gw);
+    if (long <= per) return [...wrap(i.label, c.w), ...draw(i.cells)];
+    // Rows longer than the line: one grid per range of columns, so cells stay under each other.
+    const parts = Array.from({ length: Math.ceil(long / per) }, (_, n) => [n * per, Math.min(long, (n + 1) * per)]);
+    return [...wrap(i.label, c.w), ...spaced(parts.map(([a, b]) => [
+      ...wrap(b - a > 1 ? `Cells ${a + 1}-${b}` : `Cell ${b}`, c.w), ...draw(i.cells.map((r) => r.slice(a, b)))]))];
   })),
 };
 
@@ -357,16 +362,17 @@ const activity = {
     const max = Math.max(...values);
     const gw = width(c.g.heat[0]);
     const per = Math.floor((c.w - 3) / (gw + 1));
-    const blocks = chunk(Array.from({ length: weeks }, (_, i) => start + i * 7 * DAY), per).map((part) => {
+    const blocks = chunk(Array.from({ length: weeks }, (_, i) => start + i * 7 * DAY), per).flatMap((part) => {
       const first = times.find((t) => t >= part[0]);
       const last = times.findLast((t) => t < part.at(-1) + 7 * DAY);
-      return [
+      if (first === undefined || first > last) return []; // no data in these weeks
+      return [[
         ...wrap(first === last ? day(first) : `${day(first)} to ${day(last)}`, c.w),
         ...Array.from({ length: 7 }, (_, r) => WEEK[(r + weekStartsOn) % 7] + part.map((w) => {
           const v = counts.get(w + r * DAY);
           return ` ${v === undefined ? ' '.repeat(gw) : c.g.heat[heatLevel(v, max)]}`;
         }).join('')),
-      ];
+      ]];
     });
     const best = times.find((t) => counts.get(t) === max);
     return spaced([

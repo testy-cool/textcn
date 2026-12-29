@@ -16,7 +16,7 @@ Render options
   --width <columns>    12 to 200 (default ${Object.entries(MODES).map(([k, m]) => `${k} ${m.width}`).join(', ')})
   --theme <name>       ${Object.keys(THEMES).join(', ')} (default quiet)
   --ascii              Draw with ASCII characters only. Your own text is kept as written
-  --now <ISO time>     Fixed clock for timer and countdown
+  --now <ISO time>     Fixed clock for timer and countdown, replaces now in their props
   --json               Print {"messages": [...]}, one entry per message to send
 
 Input

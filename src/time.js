@@ -1,7 +1,7 @@
 // MDXCN graph components about dates: gantt, calendar, timer, countdown. All times are UTC.
 import { bool, either, list, num, obj, oneOf, str, text, unit } from './schema.js';
 import { wrap } from './text.js';
-import { BAR_MAX, cellsIn, ends, facts, fail, fmt, pairs, pct, spaced } from './layout.js';
+import { BAR_MAX, calc, cellsIn, ends, facts, fail, fmt, pairs, pct, spaced } from './layout.js';
 
 const title = { title: str };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -22,6 +22,13 @@ export function day(t) {
 }
 const moment = (t) => `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 
+// Minutes, then seconds and milliseconds only when they are not zero.
+const exactMoment = (t) => {
+  const iso = new Date(t).toISOString();
+  const cut = t % 60000 === 0 ? 16 : t % 1000 === 0 ? 19 : 23;
+  return `${iso.slice(0, cut).replace('T', ' ')} UTC`;
+};
+
 const point = either(unit, str);
 const gantt = {
   schema: obj({ items: list(obj({ label: str, start: point, end: point }, { complete: unit })) },
@@ -40,7 +47,7 @@ const gantt = {
     const now = progress === undefined ? null : read(progress, 'gantt.progress');
     const lo = dated ? Math.min(...rows.map((r) => r.a)) : 0;
     const hi = dated ? Math.max(...rows.map((r) => r.b)) : 1;
-    const say = dated ? (t) => (t % 86400000 ? moment(t) : day(t)) : pct;
+    const say = dated ? (t) => (t % 86400000 ? exactMoment(t) : day(t)) : (v) => `${fmt(calc(v * 100))}%`;
     const at = (v, cells) => (hi === lo ? 0 : Math.round(((v - lo) / (hi - lo)) * cells));
     const w = Math.min(c.w, BAR_MAX);
     const cells = cellsIn(w, c.g.fill);
@@ -115,11 +122,15 @@ function span(ms) {
   return m ? `${m}m ${s % 60}s` : `${s}s`;
 }
 
-const clock = (value, now, path) => (value === undefined ? now : parseDate(value, path));
+// The now option wins over the time in the data.
+const clock = (value, c, path) => {
+  const own = value === undefined ? c.now : parseDate(value, path);
+  return c.fixed ? c.now : own;
+};
 const timer = {
   schema: obj({}, { ...title, kind: oneOf('elapsed', 'ago', 'clock'), at: str, now: str, caption: str }),
   render: ({ kind = 'elapsed', at, now: fixed, caption }, c) => {
-    const now = clock(fixed, c.now, 'timer.now');
+    const now = clock(fixed, c, 'timer.now');
     const tail = caption ? wrap(caption, c.w) : [];
     if (kind === 'clock') return [...wrap(moment(now), c.w), ...tail];
     if (at === undefined) fail('timer.at is missing');
@@ -135,11 +146,11 @@ const timer = {
 const countdown = {
   schema: obj({ to: str }, { ...title, now: str, done: str, caption: str }),
   render: ({ to, now: fixed, done = 'done', caption }, c) => {
-    const now = clock(fixed, c.now, 'countdown.now');
+    const now = clock(fixed, c, 'countdown.now');
     const end = parseDate(to, 'countdown.to');
     const over = end <= now;
     return spaced([
-      over ? wrap(done, c.w) : [...wrap(span(end - now), c.w), ...(caption ? wrap(caption, c.w) : [])],
+      over ? wrap(caption ? `${caption}: ${done}` : done, c.w) : [...wrap(span(end - now), c.w), ...(caption ? wrap(caption, c.w) : [])],
       pairs([[over ? 'Ended' : 'Ends', moment(end)], ['As of', moment(now)]], c.w),
     ]);
   },

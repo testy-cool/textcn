@@ -435,7 +435,7 @@ LATENCY
 
 ▂▂▃▂▅▄▆▆▇▅█▆
 Low 2, high 10, last 8
-last point is the accent
+12 readings
 ```
 
 ## plot

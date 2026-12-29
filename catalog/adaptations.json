@@ -2,7 +2,7 @@
   "callout": "Kind and optional title on the first line",
   "quote": "Quotation marks, then author and source",
   "steps": "Numbered, with done, now and next marks",
-  "terminal": "Lines as typed. Long ones continue on an indented line",
+  "terminal": "Lines as typed, every space kept. Long ones continue on an indented line",
   "changelog": "Items grouped under Added, Changed, Fixed and so on",
   "annotate": "Numbered gutter. Wide code gets narrower indents with the same nesting",
   "decision": "Chosen, rejected and open options, each with its reason",
@@ -18,7 +18,7 @@
   "board": "Sections in chat, side by side from 60 columns",
   "stat": "Right-aligned numbers with labels",
   "spec": "Aligned label and value rows",
-  "check": "Checkboxes with notes and sub-tasks",
+  "check": "Checkboxes with notes and sub-tasks, numbered levels when very deep",
   "diff": "Plus and minus rows with aligned values and a total",
   "kpi": "Number, context, sparkline and its range",
   "table": "Aligned columns, or one labelled record per row when too narrow",
@@ -37,7 +37,7 @@
   "plot": "Braille line or area chart with axis labels",
   "meter": "Bar and percentage",
   "waffle": "100 cells and the percentage",
-  "cells": "Filled and empty cells",
+  "cells": "Filled and empty cells. Rows too long for the line split into column ranges",
   "bars": "Two column charts on one shared scale, with values",
   "heatmap": "Height shows the level, with a numeric key",
   "activity": "Weekday by week grid, key, total and busiest day",
@@ -45,5 +45,5 @@
   "calendar": "Month grid with marked days listed below",
   "timer": "Snapshot with its start and the time it was taken",
   "countdown": "Snapshot with its end and the time it was taken",
-  "frame": "Optional rule or box around text or another component"
+  "frame": "Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns"
 }

@@ -114,29 +114,36 @@ export function wrap(text, w) {
   return lines;
 }
 
-/** Wrap one line of code. Indentation and inner spacing survive, continuations indent further than nested code. */
-export function wrapCode(line, w) {
+/**
+ * Wrap one line of code without losing a space. Continuations indent further than nested code.
+ * A single space at a break stays at the end of its line. A longer run moves to the next line,
+ * where it can be seen. exact keeps all leading spaces, otherwise a deep indent is reduced.
+ */
+export function wrapCode(line, w, exact = false) {
   if (width(line) <= w) return [line];
-  const indent = Math.min(line.match(/^ */)[0].length, Math.floor(w / 2) - 2);
+  const indent = Math.min(line.match(/^ */)[0].length, exact ? Infinity : Math.floor(w / 2) - 2);
   const next = ' '.repeat(Math.min(indent + (w >= 20 ? 4 : 2), Math.floor(w / 2)));
   const out = [];
-  let prefix = ' '.repeat(indent);
-  let rest = graphemes(line.trimStart());
+  let prefix = exact ? '' : ' '.repeat(indent);
+  let rest = graphemes(exact ? line : line.trimStart());
   while (rest.length) {
     const room = w - prefix.length;
     let used = 0;
     let n = 0;
     while (n < rest.length && used + graphemeWidth(rest[n]) <= room) used += graphemeWidth(rest[n++]);
-    if (n < rest.length && rest[n] !== ' ') {
+    if (n < rest.length) {
       // Break at a space when the word it would cut fits on the next line.
+      let start = n;
+      while (start && rest[start - 1] !== ' ') start--;
       let end = n;
       while (end < rest.length && rest[end] !== ' ') end++;
-      const start = rest.lastIndexOf(' ', n - 1) + 1;
-      if (start && width(rest.slice(start, end).join('')) <= w - next.length) n = start;
+      let run = start;
+      while (run && rest[run - 1] === ' ') run--;
+      if (start - run > 1) start = run;
+      if (run && width(rest.slice(start, end).join('')) <= w - next.length) n = start;
     }
-    out.push(prefix + rest.slice(0, n).join('').trimEnd());
+    out.push(prefix + rest.slice(0, n).join(''));
     rest = rest.slice(n);
-    while (rest[0] === ' ') rest.shift();
     prefix = next;
   }
   return out;
@@ -153,4 +160,5 @@ export function compactIndent(lines, w) {
   });
 }
 
-export const wrapCodeBlock = (code, w) => code.replace(/\n+$/, '').split('\n').flatMap((l) => wrapCode(l, w));
+export const wrapCodeBlock = (code, w, exact) =>
+  code.replace(/\n+$/, '').split('\n').flatMap((l) => wrapCode(l, w, exact));

@@ -1,7 +1,7 @@
 // MDXCN graph components made of labels: flow, timeline, tree, tables, invoice, frame.
 import { bool, cell, either, list, num, obj, oneOf, str, text, visualOnly } from './schema.js';
 import { maxWidth, padEnd, width, wrap } from './text.js';
-import { accent, beside, fail, fmt, hang, indent, pairs, sameLength, spaced, table } from './layout.js';
+import { MIN_WIDTH, accent, beside, fail, fmt, hang, indent, pairs, sameLength, spaced, table } from './layout.js';
 
 const title = { title: str };
 const align = { align: list(oneOf('left', 'right')) };
@@ -90,9 +90,22 @@ const todo = obj({ label: str }, { done: bool, note: str, children: list({ $ref:
 const check = {
   schema: { ...obj({ items: list({ $ref: '#/$defs/item' }) }, title), $defs: { item: todo } },
   render: ({ items }, c) => {
+    const depth = depthOf(items) - 1;
+    const step = [2, 1].find((s) => depth * s <= c.w / 3);
+    const box = (i) => (i.done ? c.g.checked : c.g.unchecked);
+    // Too deep to indent: number the levels instead, as in a deep tree.
+    const outline = (list_, path) => list_.flatMap((i, n) => {
+      const here = [...path, n + 1];
+      return [
+        ...wrap(`${here.join('.')} ${box(i)} ${i.label}`, c.w),
+        ...(i.note ? indent(wrap(i.note, c.w - 2)) : []),
+        ...outline(i.children ?? [], here),
+      ];
+    });
+    if (!step) return outline(items, []);
     const walk = (list_, by) => list_.flatMap((i) => [
-      ...indent(hang(`${i.done ? c.g.checked : c.g.unchecked} `, i.label + (i.note ? `\n${i.note}` : ''), c.w - by), by),
-      ...walk(i.children ?? [], Math.min(by + 2, Math.floor(c.w / 3))),
+      ...indent(hang(`${box(i)} `, i.label + (i.note ? `\n${i.note}` : ''), c.w - by), by),
+      ...walk(i.children ?? [], by + step),
     ]);
     return walk(items, 0);
   },
@@ -187,11 +200,14 @@ const invoice = {
 };
 
 const frame = {
+  keepSpaces: true,
   schema: obj({}, {
     ...title, text: str, child: obj({ component: str, props: { type: 'object' } }), frame: oneOf('none', 'rule', 'box'),
   }),
-  render: ({ text: t, child, frame: kind = 'none' }, c) => {
+  render: ({ text: t, child, frame: wanted = 'none' }, c) => {
     if ((t === undefined) === (child === undefined)) fail('frame needs either text or child');
+    // A box takes four columns. When its child needs them, lines above and below take its place.
+    const kind = wanted === 'box' && child && c.w - 4 < MIN_WIDTH ? 'rule' : wanted;
     const inner = kind === 'box' ? c.w - 4 : c.w;
     const lines = child ? c.child(child, inner) : wrap(t, inner);
     if (kind === 'none') return lines;

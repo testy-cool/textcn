@@ -42,8 +42,8 @@ o 3. Write
 ```
 Shell
 
-$ pnpm dlx shadcn@latest add
-    @mdxcn/all
+$ pnpm dlx shadcn@latest 
+    add @mdxcn/all
 ✓ 51 files written
 ```
 
@@ -71,12 +71,12 @@ Fixed
 retry.py
 
 [1] def fetch(url, times=3):
-      for attempt in
+      for attempt in 
           range(times):
         try:
           return get(url)
 [2]     except TimeoutError:
-          sleep(2 **
+          sleep(2 ** 
               attempt)
 
 [1] Three tries.
@@ -522,7 +522,7 @@ LATENCY
   # ########
 ############
 Low 2, high 10, last 8
-last point is the accent
+12 readings
 ```
 
 ## plot

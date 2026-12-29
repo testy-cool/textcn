@@ -3,14 +3,14 @@
 // Copyright (c) 2026 Keshav Bagaade. Full text in ../LICENSE.
 import { charts } from './charts.js';
 import { content } from './content.js';
-import { InputError, fail } from './layout.js';
+import { InputError, MIN_WIDTH, fail } from './layout.js';
 import { check } from './schema.js';
 import { structure } from './structure.js';
 import { clean, maxWidth, wrap } from './text.js';
 import { ASCII, THEMES } from './themes.js';
 import { time } from './time.js';
 
-export { InputError } from './layout.js';
+export { InputError, MIN_WIDTH } from './layout.js';
 export { graphemes, width, wrap } from './text.js';
 export { THEMES } from './themes.js';
 
@@ -23,7 +23,6 @@ export const MODES = {
   discord: { width: 40, fence: true, limit: 2000 },
   terminal: { width: 72, fence: false, limit: Infinity },
 };
-export const MIN_WIDTH = 12;
 export const MAX_WIDTH = 200;
 
 /** Accepts rank, graph-rank, graph_rank and GraphRank. */
@@ -57,7 +56,7 @@ function settings(options) {
   const g = pick({ unicode: pick(THEMES, theme, 'theme'), ascii: ASCII }, charset, 'charset');
   const at = new Date(now).getTime();
   if (Number.isNaN(at)) fail('now must be a date');
-  return { mode, w, g, now: at, chat: mode.fence };
+  return { mode, w, g, now: at, fixed: options.now !== undefined, chat: mode.fence };
 }
 
 function draw(name, props, c) {
@@ -70,7 +69,7 @@ function draw(name, props, c) {
     if (w < MIN_WIDTH) fail(`frame leaves ${w} columns for its child, at least ${MIN_WIDTH} are needed`);
     return draw(spec.component, spec.props, { ...c, w });
   };
-  const body = def.render(props, { ...c, child }).map((l) => l.replace(/[ \u2800]+$/, ''));
+  const body = def.render(props, { ...c, child }).map((l) => (def.keepSpaces ? l : l.replace(/[ \u2800]+$/, '')));
   const lines = title ? [...wrap(title, c.w), '', ...body] : body;
   if (maxWidth(lines) > c.w) throw new Error(`${slug} drew a line wider than ${c.w} columns. This is a textcn bug`);
   return lines;
