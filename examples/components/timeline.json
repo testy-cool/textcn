@@ -1,0 +1,22 @@
+{
+  "component": "timeline",
+  "props": {
+    "title": "SHIPPED",
+    "events": [
+      {
+        "date": "Mar 12",
+        "label": "CLI copies the files"
+      },
+      {
+        "date": "Mar 18",
+        "label": "Docs, live previews",
+        "state": "now"
+      },
+      {
+        "date": "Apr 02",
+        "label": "Registry listed",
+        "state": "next"
+      }
+    ]
+  }
+}

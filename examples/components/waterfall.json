@@ -1,0 +1,24 @@
+{
+  "component": "waterfall",
+  "props": {
+    "title": "MARGIN",
+    "items": [
+      {
+        "label": "Revenue",
+        "value": 48
+      },
+      {
+        "label": "Refunds",
+        "value": -6
+      },
+      {
+        "label": "Hosting",
+        "value": -4
+      },
+      {
+        "label": "Profit",
+        "value": 38
+      }
+    ]
+  }
+}

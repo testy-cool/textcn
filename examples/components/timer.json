@@ -1,0 +1,10 @@
+{
+  "component": "timer",
+  "props": {
+    "title": "INCIDENT",
+    "kind": "elapsed",
+    "at": "2026-08-27T08:00:00Z",
+    "caption": "api",
+    "now": "2026-08-29T13:12:00Z"
+  }
+}

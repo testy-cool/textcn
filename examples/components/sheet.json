@@ -1,0 +1,48 @@
+{
+  "component": "sheet",
+  "props": {
+    "title": "RFC",
+    "headers": [
+      "Item",
+      "Owner",
+      "Status"
+    ],
+    "align": [
+      "left",
+      "left",
+      "left"
+    ],
+    "sections": [
+      {
+        "title": "Scope",
+        "rows": [
+          [
+            "CLI copies files",
+            "priya",
+            "done"
+          ],
+          [
+            "Docs previews",
+            "jon",
+            "now"
+          ]
+        ]
+      },
+      {
+        "title": "Out of scope",
+        "rows": [
+          [
+            "npm package",
+            "—",
+            "later"
+          ],
+          [
+            "Figma kit",
+            "—",
+            "later"
+          ]
+        ]
+      }
+    ]
+  }
+}

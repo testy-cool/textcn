@@ -1,0 +1,16 @@
+{
+  "name": "textcn",
+  "version": "0.1.0",
+  "description": "MDXCN components adapted to plain Unicode text for chat apps and terminals",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "textcn": "bin/textcn.js" },
+  "exports": { ".": "./src/index.js" },
+  "scripts": {
+    "test": "node --test",
+    "examples": "node scripts/build-examples.js",
+    "archive": "bash scripts/build-archive.sh"
+  }
+}

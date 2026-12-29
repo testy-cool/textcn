@@ -1,0 +1,37 @@
+{
+  "component": "flow",
+  "props": {
+    "title": "OPTIMISTIC UI",
+    "rows": [
+      {
+        "nodes": [
+          {
+            "label": "tap"
+          },
+          {
+            "label": "server"
+          },
+          {
+            "label": "update"
+          }
+        ]
+      },
+      {
+        "nodes": [
+          {
+            "label": "tap"
+          },
+          {
+            "label": "update",
+            "tone": "accent"
+          },
+          {
+            "label": "server syncs",
+            "stretch": true,
+            "tone": "muted"
+          }
+        ]
+      }
+    ]
+  }
+}

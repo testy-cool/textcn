@@ -1,0 +1,25 @@
+{
+  "component": "keys",
+  "props": {
+    "title": "Shortcuts",
+    "items": [
+      {
+        "keys": "⌘K",
+        "label": "search the docs",
+        "accent": true
+      },
+      {
+        "keys": [
+          "Ctrl",
+          "Shift",
+          "P"
+        ],
+        "label": "command palette"
+      },
+      {
+        "keys": "g then d",
+        "label": "go to docs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "component": "rank",
+  "props": {
+    "title": "ROUTES",
+    "items": [
+      {
+        "label": "/docs",
+        "value": 12400
+      },
+      {
+        "label": "/install",
+        "value": 4100
+      },
+      {
+        "label": "/plot",
+        "value": 860
+      },
+      {
+        "label": "/rank",
+        "value": 420
+      }
+    ]
+  }
+}

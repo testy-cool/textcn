@@ -1,0 +1,21 @@
+{
+  "component": "calendar",
+  "props": {
+    "title": "SHIP WEEK",
+    "year": 2026,
+    "month": 3,
+    "weekStartsOn": 0,
+    "marks": [
+      {
+        "day": 12,
+        "label": "launch",
+        "accent": true
+      },
+      {
+        "day": 18,
+        "label": "retro"
+      }
+    ],
+    "today": 16
+  }
+}

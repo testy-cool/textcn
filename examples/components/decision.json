@@ -1,0 +1,26 @@
+{
+  "component": "decision",
+  "props": {
+    "title": "Database",
+    "status": "accepted",
+    "date": "Mar 12",
+    "options": [
+      {
+        "label": "Postgres",
+        "why": "we already run it",
+        "state": "chosen"
+      },
+      {
+        "label": "Mongo",
+        "why": "no joins we trust",
+        "state": "rejected"
+      },
+      {
+        "label": "SQLite",
+        "why": "fine until the second writer",
+        "state": "option"
+      }
+    ],
+    "note": "Revisit if writes pass 2k a second."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "component": "faq",
+  "props": {
+    "title": "FAQ",
+    "items": [
+      {
+        "question": "Is this an npm package?",
+        "answer": "No. The CLI copies the source."
+      },
+      {
+        "question": "Does it need MDX?",
+        "answer": "No. Comark reads blocks from plain .md."
+      }
+    ]
+  }
+}

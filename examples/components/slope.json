@@ -1,0 +1,25 @@
+{
+  "component": "slope",
+  "props": {
+    "title": "TRAFFIC",
+    "fromLabel": "2025",
+    "toLabel": "2026",
+    "items": [
+      {
+        "label": "docs",
+        "from": 8200,
+        "to": 12400
+      },
+      {
+        "label": "copy",
+        "from": 5100,
+        "to": 4100
+      },
+      {
+        "label": "ship",
+        "from": 640,
+        "to": 860
+      }
+    ]
+  }
+}

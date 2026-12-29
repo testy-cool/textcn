@@ -1,0 +1,23 @@
+{
+  "component": "steps",
+  "props": {
+    "title": "Install",
+    "items": [
+      {
+        "label": "Copy the source",
+        "body": "Run the shadcn CLI.",
+        "state": "done"
+      },
+      {
+        "label": "Register it",
+        "body": "Add it to the components map.",
+        "state": "now"
+      },
+      {
+        "label": "Write",
+        "body": "Use it between paragraphs.",
+        "state": "next"
+      }
+    ]
+  }
+}

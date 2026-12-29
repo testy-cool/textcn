@@ -1,0 +1,34 @@
+{
+  "component": "board",
+  "props": {
+    "title": "ROADMAP",
+    "columns": [
+      {
+        "title": "Now",
+        "items": [
+          {
+            "label": "Children for every graph",
+            "state": "now"
+          },
+          "Comark parity"
+        ]
+      },
+      {
+        "title": "Next",
+        "items": [
+          "Board",
+          "Score"
+        ]
+      },
+      {
+        "title": "Later",
+        "items": [
+          {
+            "label": "Figma kit",
+            "state": "next"
+          }
+        ]
+      }
+    ]
+  }
+}

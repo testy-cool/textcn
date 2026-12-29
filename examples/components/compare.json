@@ -1,0 +1,40 @@
+{
+  "component": "compare",
+  "props": {
+    "title": "PLANS",
+    "columns": [
+      "Solo",
+      "Studio"
+    ],
+    "rows": [
+      {
+        "label": "Registry",
+        "values": [
+          true,
+          true
+        ]
+      },
+      {
+        "label": "Accent picker",
+        "values": [
+          true,
+          true
+        ]
+      },
+      {
+        "label": "Private source",
+        "values": [
+          false,
+          true
+        ]
+      },
+      {
+        "label": "Price",
+        "values": [
+          "$0",
+          "$24"
+        ]
+      }
+    ]
+  }
+}

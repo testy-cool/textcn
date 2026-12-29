@@ -1,0 +1,20 @@
+{
+  "component": "check",
+  "props": {
+    "title": "LAUNCH",
+    "items": [
+      {
+        "label": "freeze tokens",
+        "done": true
+      },
+      {
+        "label": "ship registry json",
+        "done": true
+      },
+      {
+        "label": "write the postmortem",
+        "note": "still open"
+      }
+    ]
+  }
+}

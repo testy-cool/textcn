@@ -1,0 +1,20 @@
+{
+  "component": "stat",
+  "props": {
+    "title": "THIS WEEK",
+    "items": [
+      {
+        "value": "12,400",
+        "label": "docs"
+      },
+      {
+        "value": "4,100",
+        "label": "copies"
+      },
+      {
+        "value": "860",
+        "label": "shipped"
+      }
+    ]
+  }
+}

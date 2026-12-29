@@ -1,0 +1,37 @@
+{
+  "blocks": [
+    {
+      "component": "stat",
+      "props": {
+        "title": "MDXCN catalog",
+        "items": [
+          { "value": 47, "label": "components", "accent": true },
+          { "value": 12, "label": "content" },
+          { "value": 35, "label": "graph" }
+        ]
+      }
+    },
+    {
+      "component": "rank",
+      "props": {
+        "title": "Lines per section of llms.txt, Dec 29, 2026",
+        "items": [
+          { "label": "MDX", "value": 642 },
+          { "label": "Comark", "value": 752 },
+          { "label": "Knap", "value": 2178 }
+        ]
+      }
+    },
+    {
+      "component": "spec",
+      "props": {
+        "title": "Source",
+        "rows": [
+          { "label": "Site", "value": "mdxcn.dev" },
+          { "label": "License", "value": "MIT" },
+          { "label": "Author", "value": "Keshav Bagaade" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "component": "countdown",
+  "props": {
+    "title": "FREEZE",
+    "to": "2027-01-01T00:00:00Z",
+    "done": "open",
+    "caption": "until launch",
+    "now": "2026-12-29T18:00:00Z"
+  }
+}

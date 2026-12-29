@@ -1,0 +1,28 @@
+{
+  "component": "spec",
+  "props": {
+    "title": "TYPE",
+    "rows": [
+      {
+        "label": "Family",
+        "value": "Geist Mono"
+      },
+      {
+        "label": "Size",
+        "value": "14 / 21"
+      },
+      {
+        "label": "Tracking",
+        "value": "+0.02em"
+      },
+      {
+        "label": "Figures",
+        "value": "tabular"
+      },
+      {
+        "label": "Accent",
+        "value": "--graph-accent"
+      }
+    ]
+  }
+}

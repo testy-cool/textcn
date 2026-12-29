@@ -1,0 +1,21 @@
+{
+  "component": "endpoint",
+  "props": {
+    "title": "Endpoint",
+    "method": "GET",
+    "path": "/api/v1/components/:slug",
+    "description": "One component from the catalog.",
+    "params": [
+      {
+        "name": "slug",
+        "type": "string",
+        "description": "Registry slug",
+        "required": true
+      }
+    ],
+    "response": {
+      "slug": "callout",
+      "name": "Callout"
+    }
+  }
+}

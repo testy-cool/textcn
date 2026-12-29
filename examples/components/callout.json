@@ -1,0 +1,7 @@
+{
+  "component": "callout",
+  "props": {
+    "type": "warning",
+    "body": "The CLI copies files into `registry/default`. Edit the source — there is nothing to update later."
+  }
+}

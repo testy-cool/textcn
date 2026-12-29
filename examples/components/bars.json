@@ -1,0 +1,27 @@
+{
+  "component": "bars",
+  "props": {
+    "title": "THROUGHPUT",
+    "from": {
+      "label": "before",
+      "values": [
+        2,
+        4,
+        3,
+        5,
+        2
+      ]
+    },
+    "to": {
+      "label": "after",
+      "size": "lg",
+      "values": [
+        2,
+        4,
+        3,
+        5,
+        2
+      ]
+    }
+  }
+}

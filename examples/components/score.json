@@ -1,0 +1,24 @@
+{
+  "component": "score",
+  "props": {
+    "title": "REVIEW",
+    "items": [
+      {
+        "label": "Performance",
+        "value": 4,
+        "max": 5
+      },
+      {
+        "label": "Accessibility",
+        "value": 5,
+        "max": 5
+      },
+      {
+        "label": "Docs",
+        "value": 2.5,
+        "max": 5,
+        "accent": true
+      }
+    ]
+  }
+}

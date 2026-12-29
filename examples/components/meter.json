@@ -1,0 +1,8 @@
+{
+  "component": "meter",
+  "props": {
+    "title": "SHIPPED",
+    "value": 0.67,
+    "caption": "characters, not a progress bar"
+  }
+}

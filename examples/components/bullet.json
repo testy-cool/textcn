@@ -1,0 +1,23 @@
+{
+  "component": "bullet",
+  "props": {
+    "title": "BUDGET",
+    "items": [
+      {
+        "label": "Design",
+        "value": 42,
+        "target": 40
+      },
+      {
+        "label": "Motion",
+        "value": 18,
+        "target": 24
+      },
+      {
+        "label": "Docs",
+        "value": 9,
+        "target": 12
+      }
+    ]
+  }
+}

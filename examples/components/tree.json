@@ -1,0 +1,36 @@
+{
+  "component": "tree",
+  "props": {
+    "title": "REGISTRY",
+    "nodes": [
+      {
+        "label": "registry/default",
+        "children": [
+          {
+            "label": "graph-frame",
+            "children": [
+              {
+                "label": "graph-frame.tsx",
+                "meta": "ui"
+              },
+              {
+                "label": "graph-motion.ts",
+                "meta": "lib"
+              }
+            ]
+          },
+          {
+            "label": "graph-tree",
+            "children": [
+              {
+                "label": "graph-tree.tsx",
+                "meta": "ui",
+                "accent": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

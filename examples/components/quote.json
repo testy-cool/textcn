@@ -1,0 +1,8 @@
+{
+  "component": "quote",
+  "props": {
+    "by": "Paul Graham",
+    "source": "Taste for Makers",
+    "body": "A thousand barely audible voices all singing in tune."
+  }
+}

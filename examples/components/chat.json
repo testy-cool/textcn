@@ -1,0 +1,24 @@
+{
+  "component": "chat",
+  "props": {
+    "title": "Session",
+    "messages": [
+      {
+        "who": "you",
+        "text": "which graph shows a rollback?"
+      },
+      {
+        "who": "agent",
+        "text": "Timeline. Bold the rollback row."
+      },
+      {
+        "who": "you",
+        "text": "and on GitHub?"
+      },
+      {
+        "who": "agent",
+        "text": "Paste the fenced ASCII."
+      }
+    ]
+  }
+}

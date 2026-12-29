@@ -1,0 +1,44 @@
+{
+  "component": "table",
+  "props": {
+    "title": "WHAT THE RESEARCH COST",
+    "headers": [
+      "Agent",
+      "Tokens",
+      "Tool calls",
+      "Time"
+    ],
+    "align": [
+      "left",
+      "right",
+      "right",
+      "right"
+    ],
+    "rows": [
+      [
+        "Inks and paper",
+        "115,207",
+        "120",
+        "16m"
+      ],
+      [
+        "Overprint and drift",
+        "135,218",
+        "164",
+        "16m"
+      ],
+      [
+        "Naming the patterns",
+        "186,716",
+        "112",
+        "18m"
+      ]
+    ],
+    "footer": [
+      "Total",
+      "437,141",
+      "396",
+      "~50m"
+    ]
+  }
+}

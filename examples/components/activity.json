@@ -1,0 +1,38 @@
+{
+  "component": "activity",
+  "props": {
+    "title": "SHIPPED",
+    "weekStartsOn": 1,
+    "caption": "Jun – Aug",
+    "days": [
+      {
+        "date": "2026-06-01",
+        "count": 3
+      },
+      {
+        "date": "2026-06-02",
+        "count": 7
+      },
+      {
+        "date": "2026-06-03",
+        "count": 0
+      },
+      {
+        "date": "2026-06-04",
+        "count": 12
+      },
+      {
+        "date": "2026-06-05",
+        "count": 4
+      },
+      {
+        "date": "2026-06-06",
+        "count": 0
+      },
+      {
+        "date": "2026-06-07",
+        "count": 0
+      }
+    ]
+  }
+}

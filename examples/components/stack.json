@@ -1,0 +1,42 @@
+{
+  "component": "stack",
+  "props": {
+    "title": "BUNDLE",
+    "rows": [
+      {
+        "label": "marketing",
+        "segments": [
+          {
+            "label": "js",
+            "value": 48
+          },
+          {
+            "label": "css",
+            "value": 22
+          },
+          {
+            "label": "images",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "label": "docs",
+        "segments": [
+          {
+            "label": "js",
+            "value": 28
+          },
+          {
+            "label": "css",
+            "value": 18
+          },
+          {
+            "label": "images",
+            "value": 54
+          }
+        ]
+      }
+    ]
+  }
+}

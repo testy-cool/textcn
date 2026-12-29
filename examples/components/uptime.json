@@ -1,0 +1,24 @@
+{
+  "component": "uptime",
+  "props": {
+    "title": "API",
+    "from": "Aug 14",
+    "to": "Aug 27",
+    "days": [
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "degraded",
+      "ok",
+      "ok",
+      "down",
+      "down",
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "component": "frame",
+  "props": {
+    "title": "Release note",
+    "frame": "box",
+    "child": {
+      "component": "check",
+      "props": {
+        "items": [
+          {
+            "label": "freeze tokens",
+            "done": true
+          },
+          {
+            "label": "write the postmortem",
+            "note": "still open"
+          }
+        ]
+      }
+    }
+  }
+}

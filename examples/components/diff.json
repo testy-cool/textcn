@@ -1,0 +1,26 @@
+{
+  "component": "diff",
+  "props": {
+    "title": "BUNDLE",
+    "rows": [
+      {
+        "label": "vendor",
+        "value": "84 kb"
+      },
+      {
+        "label": "app",
+        "value": "31 kb",
+        "sign": "add"
+      },
+      {
+        "label": "sourcemaps",
+        "value": "12 kb",
+        "sign": "remove"
+      }
+    ],
+    "footer": {
+      "label": "shipped",
+      "value": "103 kb"
+    }
+  }
+}

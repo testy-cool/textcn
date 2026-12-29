@@ -1,0 +1,11 @@
+{
+  "component": "annotate",
+  "props": {
+    "title": "retry.py",
+    "code": "def fetch(url, times=3):  # (1)\n    for attempt in range(times):\n        try:\n            return get(url)\n        except TimeoutError:  # (2)\n            sleep(2 ** attempt)",
+    "notes": [
+      "Three tries.",
+      "Only timeouts retry."
+    ]
+  }
+}

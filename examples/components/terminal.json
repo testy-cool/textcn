@@ -1,0 +1,10 @@
+{
+  "component": "terminal",
+  "props": {
+    "title": "Shell",
+    "lines": [
+      "$ pnpm dlx shadcn@latest add @mdxcn/all",
+      "✓ 51 files written"
+    ]
+  }
+}

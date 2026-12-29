@@ -1,0 +1,26 @@
+{
+  "component": "matrix",
+  "props": {
+    "title": "DETECT",
+    "columns": [
+      "Pos",
+      "Neg"
+    ],
+    "rows": [
+      {
+        "label": "Pos",
+        "values": [
+          41,
+          3
+        ]
+      },
+      {
+        "label": "Neg",
+        "values": [
+          2,
+          54
+        ]
+      }
+    ]
+  }
+}
