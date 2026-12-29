@@ -76,7 +76,7 @@ export function ends(label, value, w) {
   const lines = wrap(label, w);
   const gap = w - width(lines.at(-1)) - width(value);
   if (gap >= 2) lines[lines.length - 1] += ' '.repeat(gap) + value;
-  else lines.push(...indent(wrap(value, w - 2)));
+  else lines.push(...nest((n) => wrap(value, n), w));
   return lines;
 }
 
