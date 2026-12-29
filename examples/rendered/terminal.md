@@ -60,15 +60,15 @@ Fixed
 ```
 retry.py
 
-[1] def fetch(url, times=3):
-        for attempt in range(times):
-            try:
-                return get(url)
-[2]         except TimeoutError:
-                sleep(2 ** attempt)
+def fetch(url, times=3):  # (1)
+    for attempt in range(times):
+        try:
+            return get(url)
+        except TimeoutError:  # (2)
+            sleep(2 ** attempt)
 
-[1] Three tries.
-[2] Only timeouts retry.
+(1) Three tries.
+(2) Only timeouts retry.
 ```
 
 ## decision
@@ -125,10 +125,10 @@ slug: string (required)
   Registry slug
 
 Response
-  {
-    "slug": "callout",
-    "name": "Callout"
-  }
+{
+  "slug": "callout",
+  "name": "Callout"
+}
 ```
 
 ## keys

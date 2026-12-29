@@ -4,7 +4,7 @@ const quiet = {
   done: '✓', now: '▸', next: '○', item: '•', mark: '◂',
   chosen: '✓', rejected: '×', option: '○',
   checked: '[x]', unchecked: '[ ]', yes: 'yes', no: 'no',
-  arrow: '→', rule: '─', dash: '—', open: '“', close: '”',
+  arrow: '→', to: '→', of: '/', add: '+ ', remove: '- ', ring: '○', rule: '─', dash: '—', open: '“', close: '”',
   branch: '├─ ', lastBranch: '└─ ', pipe: '│  ',
   box: ['┌', '┐', '└', '┘', '─', '│'],
   full: '●', half: '◐', empty: '○',
@@ -36,7 +36,7 @@ export const ASCII = {
   done: 'x', now: '>', next: 'o', item: '-', mark: '<',
   chosen: '+', rejected: 'x', option: 'o',
   checked: '[x]', unchecked: '[ ]', yes: 'yes', no: 'no',
-  arrow: '->', rule: '-', dash: '--', open: '"', close: '"',
+  arrow: '->', to: '->', of: '/', add: '+ ', remove: '- ', ring: 'o', rule: '-', dash: '--', open: '"', close: '"',
   branch: '|- ', lastBranch: '`- ', pipe: '|  ',
   box: ['+', '+', '+', '+', '-', '|'],
   full: '*', half: '+', empty: '.',
@@ -45,4 +45,65 @@ export const ASCII = {
   segments: ['#', '=', '+', 'o', '%', '~'],
   columns: [' ', '#'],
   braille: false,
+};
+
+const uwu = {
+  ...THEMES.playful,
+  fill: '💗', track: '🤍', left: '💛', target: '🎀',
+  done: '💖', now: '🐾', next: '🌙', item: '🌸', mark: '✨',
+  chosen: '💖', rejected: '💔', option: '💭',
+  checked: '💖', unchecked: '🤍', yes: '💖', no: '💔',
+  full: '💗', half: '💞', empty: '🤍',
+  up: '💚', slow: '💛', down: '💔', unknown: '🤍',
+  heat: ['🤍', '💛', '🧡', '💗', '💜'],
+  segments: ['💗', '💙', '💚', '💜', '🧡', '💛'],
+};
+
+/** States and signs as words, for screen readers and for readers who do not want to learn a key. */
+const spoken = {
+  ...ASCII,
+  done: 'Done:', now: 'Now:', next: 'Next:', mark: '(highlighted)',
+  chosen: 'Chosen:', rejected: 'Rejected:', option: 'Open:',
+  checked: 'Done:', unchecked: 'To do:',
+  arrow: 'then', to: 'to', of: 'of', add: 'Added: ', remove: 'Removed: ', rule: '', dash: 'By',
+};
+
+/** The few words textcn adds to the data. */
+export const WORDS = {
+  normal: {
+    low: 'Low', high: 'high', last: 'last', today: 'today', marked: 'marked',
+    gap: (total, by) => `Steps add up to ${total}, result differs by ${by}`,
+    progress: 'Progress', totals: 'Totals', days: 'Workout days', volume: 'Monthly volume', milestones: 'Milestones',
+    sessions: 'sessions reported', distinct: 'distinct workout days',
+    differ: (by) => `These differ by ${by}. Both are as given, and this need not be an error.`,
+    missing: (names) => `No volume given for ${names}`,
+  },
+  uwu: {
+    low: 'Smol', high: 'big', last: 'now', today: 'today', marked: 'marked',
+    gap: (total, by) => `Steps add up to ${total}, wesult is off by ${by}`,
+    progress: 'Pwogwess', totals: 'Totaws', days: 'Wowkout days', volume: 'Monthwy vowume', milestones: 'Miwestones',
+    sessions: 'sessions wepowted', distinct: 'distinct wowkout days',
+    differ: (by) => `These diffew by ${by}. Both stay as given, and that can be okay uwu`,
+    missing: (names) => `No vowume given fow ${names}`,
+  },
+  plain: {
+    low: 'Lowest', high: 'highest', last: 'latest', today: 'today', marked: 'marked',
+    gap: (total, by) => `The steps add up to ${total}. The result given is different by ${by}`,
+    progress: 'How far along', totals: 'In total', days: 'Days with a workout', volume: 'Amount per month', milestones: 'Big moments',
+    sessions: 'workouts reported', distinct: 'different days with a workout',
+    differ: (by) => `These two numbers are ${by} apart. We show both as they were given. This may be fine.`,
+    missing: (names) => `No amount was given for ${names}`,
+  },
+};
+
+/**
+ * Looks made for a phone. bars and charts: draw them, or give the numbers alone.
+ * dense: no blank lines inside a figure. underline: a line under each title.
+ */
+export const PRESETS = {
+  minimal: { g: quiet, bars: false, charts: true, words: 'normal' },
+  dashboard: { g: quiet, bars: true, charts: true, underline: true, words: 'normal' },
+  dense: { g: quiet, bars: true, charts: true, dense: true, words: 'normal' },
+  uwu: { g: uwu, bars: true, charts: true, words: 'uwu' },
+  accessible: { g: spoken, bars: false, charts: false, words: 'plain' },
 };

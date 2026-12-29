@@ -1,34 +1,33 @@
 // Layout helpers shared by the components. Each returns lines no wider than w.
+import { compare, fail, floor, fmt, isNumber, least, most, percentOf, signed, subtract } from './number.js';
 import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
+
+export { InputError, add, compare, fail, fmt, isNumber, least, most, percentOf, signed, subtract, sum } from './number.js';
 
 export const BAR_MAX = 40;
 export const MIN_WIDTH = 12;
 
-export class InputError extends Error {}
-export const fail = (message) => { throw new InputError(message); };
-
-/** Exact number with thousands separators. */
-export const fmt = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 }).format(n === 0 ? 0 : n);
-/** Drop binary floating point noise from a computed number. */
+/** Drop binary floating point noise from a number that only sets the size of a mark. */
 export const calc = (n) => Number(n.toPrecision(12));
-export const signed = (n) => (n > 0 ? '+' : '') + fmt(n);
+/** a - b with its sign. */
+export const difference = (a, b) => signed(subtract(a, b));
+export const show = (v) => (isNumber(v) ? fmt(v) : v);
+/** part / whole for a percentage. Rounding never makes a part look like the whole. */
+export const ratio = (part, whole) => (part / whole === 1 && compare(part, whole) ? 1 - 1e-9 : part / whole);
 
-/** a - b as an exact signed decimal, with thousands separators. */
-export function difference(a, b) {
-  const parts = [a, b].map((n) => {
-    const [digits, exp = 0] = String(n).split('e');
-    const [whole, frac = ''] = digits.split('.');
-    return { units: BigInt(whole + frac), scale: frac.length - Number(exp) };
+const SCALED = /^\s?(?:[kmbt%]|bn|mil|mln|thousand|million|billion)(?![a-z])/i;
+/** The author's label for a value, followed by the exact value unless the label already states it. */
+export function shown(display, value) {
+  const negative = compare(value, 0) < 0;
+  const size = negative ? subtract(0, value) : value;
+  const exact = [...display.matchAll(/\d[\d,]*(?:\.\d+)?/g)].some((m) => {
+    const before = display.slice(0, m.index);
+    const after = display.slice(m.index + m[0].length);
+    if (/\d[., ]$/.test(before) || /^[., ]\d/.test(after) || SCALED.test(after)) return false; // part of a longer number, or 12k
+    return /[-−(][$€£]?$/.test(before) === negative && compare(m[0].replaceAll(',', ''), size) === 0;
   });
-  const scale = Math.max(0, ...parts.map((p) => p.scale));
-  const [x, y] = parts.map((p) => p.units * 10n ** BigInt(scale - p.scale));
-  const d = x - y;
-  const text = String(d < 0n ? -d : d).padStart(scale + 1, '0');
-  const whole = text.slice(0, text.length - scale).replace(/\B(?=(\d{3})+$)/g, ',');
-  const frac = text.slice(text.length - scale).replace(/0+$/, '');
-  return (d > 0n ? '+' : d < 0n ? '-' : '') + whole + (scale && frac ? `.${frac}` : '');
+  return exact ? display : `${display} (${fmt(value)})`;
 }
-export const show = (v) => (typeof v === 'number' ? fmt(v) : v);
 
 /** Percentage to one decimal. Only a true whole reads 100%, only a true zero reads 0%. */
 export function pct(fraction) {
@@ -94,6 +93,7 @@ const NUMERIC = /^[-+~<>≈]?\s*[$€£]?\s*[-+]?\d[\d,.\s]*\s*(%|[a-z]{1,3})?$/
  * sections: [{ title?, rows }]
  */
 export function table({ headers, sections, align, footer }, c) {
+  // Without charts, each value stands next to its own header instead of under it.
   const flat = (v) => String(v).replace(/\n/g, ' ');
   const head = headers.map(flat);
   const groups = sections.map((s) => ({ title: s.title, rows: s.rows.map((r) => r.map(flat)) }));
@@ -101,7 +101,7 @@ export function table({ headers, sections, align, footer }, c) {
   const all = groups.flatMap((g) => g.rows).concat(foot ? [foot] : []);
   const cols = head.map((h, i) => Math.max(width(h), maxWidth(all.map((r) => r[i]))));
   const total = cols.reduce((a, b) => a + b, 0) + 2 * (cols.length - 1);
-  if (total <= c.w && maxWidth(groups.map((g) => g.title ?? '')) <= c.w) {
+  if (c.look.charts && total <= c.w && maxWidth(groups.map((g) => g.title ?? '')) <= c.w) {
     const right = head.map((_, i) => (align?.[i] ? align[i] === 'right'
       : i > 0 && all.every((r) => !r[i] || NUMERIC.test(r[i]))));
     const line = (r) => r.map((v, i) => (right[i] ? padStart : padEnd)(v, cols[i])).join('  ');
@@ -151,6 +151,7 @@ export function bar(fraction, w, g, track = true) {
 
 /** One row per item. draw(w) returns the bar. They share a line when the bar gets min columns. */
 export function barRows(items, c, min = 10 * width(c.g.fill)) {
+  if (!c.look.bars) return pairs(items.map((i) => [i.label, i.value]), c.w, { right: c.look.charts });
   const kw = maxWidth(items.map((i) => i.label));
   const vw = maxWidth(items.map((i) => i.value));
   const room = c.w - kw - vw - 4;
@@ -183,14 +184,15 @@ export const chunk = (arr, n) =>
 
 /** Sparkline rows on one scale, wrapping instead of dropping points. */
 export function spark(data, c) {
+  if (!c.look.charts) return [];
   const lo = Math.min(0, ...data);
   const hi = Math.max(0, ...data);
   return chunk(data, Math.min(c.w, 60)).flatMap((part) =>
     columns(part, { lo, hi, h: c.g.columns.length > 2 ? 1 : 4, floor: true }, c.g));
 }
 
-export const range = (data) =>
-  `Low ${fmt(Math.min(...data))}, high ${fmt(Math.max(...data))}, last ${fmt(data.at(-1))}`;
+export const range = (data, c) =>
+  `${c.words.low} ${fmt(least(data))}, ${c.words.high} ${fmt(most(data))}, ${c.words.last} ${fmt(data.at(-1))}`;
 
 const DOTS = [[0x01, 0x08], [0x02, 0x10], [0x04, 0x20], [0x40, 0x80]];
 
@@ -232,19 +234,20 @@ export function plotGrid(data, { cols, rows, lo, hi, area }, g) {
 }
 
 // Highest value in each heat level. The marks and their key both read it, so they cannot disagree.
-const heatTop = (k, max) => (k === 4 ? max : Number.isInteger(max) ? (k * max) / 4 : calc((k * max) / 4));
-export const heatLevel = (v, max) => (v <= 0 ? 0 : [1, 2, 3].find((k) => v <= heatTop(k, max)) ?? 4);
+const heatTop = (k, max) => (k === 4 ? max : percentOf(max, k * 25));
+export const heatLevel = (v, max) => (v <= 0 ? 0 : [1, 2, 3].find((k) => compare(v, heatTop(k, max)) <= 0) ?? 4);
 /** Key for the heat levels in use. */
 export function heatKey(values, g) {
-  const max = Math.max(...values);
+  const max = most(values);
   const key = [`${g.heat[0]} 0`];
   if (max <= 0) return key;
-  const whole = values.every(Number.isInteger);
+  const whole = values.every((v) => compare(v, floor(v)) === 0);
   for (let k = 1; k <= 4; k++) {
-    const top = whole ? Math.floor(heatTop(k, max)) : heatTop(k, max);
-    const low = whole ? Math.floor(heatTop(k - 1, max)) + 1 : null;
-    if (whole && low > top) continue;
-    const label = !whole ? `up to ${fmt(top)}` : low === top ? fmt(top) : `${fmt(low)}-${fmt(top)}`;
+    const top = whole ? floor(heatTop(k, max)) : heatTop(k, max);
+    const under = whole ? floor(heatTop(k - 1, max)) : 0;
+    if (whole && compare(under, top) === 0) continue;
+    const low = whole ? subtract(under, -1) : 0;
+    const label = !whole ? `up to ${fmt(top)}` : compare(low, top) ? `${fmt(low)}-${fmt(top)}` : fmt(top);
     key.push(`${g.heat[k]} ${label}`);
   }
   return key;

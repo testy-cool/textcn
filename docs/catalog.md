@@ -8,13 +8,13 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | Callout | `callout` | Kind and optional title on the first line | **body**, title, type |
 | Quote | `quote` | Quotation marks, then author and source | **body**, title, by, source |
 | Steps | `steps` | Numbered, with done, now and next marks | **items**, title |
-| Terminal | `terminal` | Lines as typed, every space kept. Long ones continue on an indented line | **lines**, title |
+| Terminal | `terminal` | Lines exactly as typed. Long ones are not broken | **lines**, title |
 | Changelog | `changelog` | Items grouped under Added, Changed, Fixed and so on | **version**, **items**, title, date |
-| Annotate | `annotate` | Numbered gutter. Wide code gets narrower indents with the same nesting | **code**, **notes**, title |
+| Annotate | `annotate` | Code exactly as given, with its numbered comments, then the notes | **code**, **notes**, title |
 | Decision | `decision` | Chosen, rejected and open options, each with its reason | **options**, title, status, date, note |
 | Chat | `chat` | Speaker column. Repeated speakers share one name | **messages**, title |
 | Env | `env` | Marks required variables. Hides values that look secret | **vars**, title |
-| Endpoint | `endpoint` | Route, parameters, request and response | **method**, **path**, title, description, request, response, params |
+| Endpoint | `endpoint` | Route, parameters, request and response. Payload lines are not broken, so they parse | **method**, **path**, title, description, request, response, params |
 | Keys | `keys` | Key names without drawn keycaps | **items**, title |
 | Faq | `faq` | Question, then the indented answer | **items**, title |
 | GraphFlow | `flow` | One line when it fits, otherwise one step per line | **rows**, title |
@@ -32,7 +32,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphCompare | `compare` | Yes and no as words | **columns**, **rows**, title |
 | GraphMatrix | `matrix` | Exact numbers with labels on both axes | **columns**, **rows**, title |
 | GraphInvoice | `invoice` | Parties, details, items and totals as given | **from**, **to**, **items**, **totals**, title, meta, note |
-| GraphRank | `rank` | Sorted bars with exact values | **items**, title, palette |
+| GraphRank | `rank` | Sorted bars with exact values, or in the given order | **items**, title, palette, order |
 | GraphFunnel | `funnel` | Bars with values and share of the first step | **steps**, title, palette |
 | GraphSlope | `slope` | Before, after and the exact difference | **items**, title, fromLabel, toLabel |
 | GraphBullet | `bullet` | Bar with a target marker. A miss never touches the marker | **items**, title |
@@ -48,7 +48,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphHeatmap | `heatmap` | Height shows the level, with a numeric key | **columns**, **rows**, title, palette |
 | GraphActivity | `activity` | Weekday by week grid, key, total and busiest day | **days**, title, palette, weekStartsOn, caption |
 | GraphUptime | `uptime` | One mark per day, share up and day counts | **days**, title, from, to |
-| GraphCalendar | `calendar` | Month grid with marked days listed below. One row per weekday under 21 columns | **year**, **month**, title, weekStartsOn, today, marks |
+| GraphCalendar | `calendar` | Month grid with star, bracket or circled marks and the labels below. One row per weekday under 21 columns | **year**, **month**, title, weekStartsOn, today, marks, marker, compact, weekdays |
 | GraphTimer | `timer` | Snapshot with its start and the time it was taken | title, kind, at, now, caption |
 | GraphCountdown | `countdown` | Snapshot with its end and the time it was taken | **to**, title, now, done, caption |
 | Graph | `frame` | Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns | title, text, child, frame |
@@ -66,3 +66,4 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 - Content components take structured fields instead of a Markdown `body`. `callout` and `quote` keep `body` as plain text.
 - The MDXCN Markdown grammar (`**now**`, `- label: value`) is not parsed.
 - Rows of the wrong length, unknown fields and impossible dates are errors, so nothing is dropped in silence.
+- `rank.order`, `calendar.marker`, `calendar.compact` and `calendar.weekdays` are additions of textcn.

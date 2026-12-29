@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as textcn from '../src/index.js';
 import { MODES, THEMES, components, definitions, render, renderLines, resolve, schema, width } from '../src/index.js';
-import { dataStrings, fixtures, squash, upstream } from './helpers.js';
+import { VERBATIM, assertAllText, fixtures, upstream } from './helpers.js';
 
 // Independent of src/text.js, so a broken splitter there cannot hide itself.
 const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
@@ -10,16 +10,6 @@ const graphemes = (s) => Array.from(segmenter.segment(s), (x) => x.segment);
 
 const slugs = Object.keys(definitions);
 const WIDTHS = [12, 16, 20, 24, 28, 32, 40, 72];
-
-// Data that is drawn or reformatted instead of printed as given. Checked in accuracy.test.js.
-const REFORMATTED = { uptime: ['days'], activity: ['days'], timer: ['at', 'now'], countdown: ['to', 'now', 'done'], annotate: ['code'] };
-const printed = (slug, props) =>
-  dataStrings(Object.fromEntries(Object.entries(props).filter(([k]) => !REFORMATTED[slug]?.includes(k))));
-
-function assertAllText(slug, props, w, options = {}) {
-  const out = squash(renderLines(slug, props, { width: w, ...options }).join(''));
-  for (const s of printed(slug, props)) assert.ok(out.includes(squash(s)), `${slug} at ${w} lost "${s}"\n${out}`);
-}
 
 test('every upstream component has a renderer, a named export and an example', () => {
   assert.equal(upstream.length, 47);
@@ -41,7 +31,7 @@ for (const slug of slugs) {
         for (const charset of ['unicode', 'ascii']) {
           const lines = renderLines(slug, props, { width: w, theme, charset });
           assert.ok(lines.length > 0);
-          for (const l of lines) assert.ok(width(l) <= w, `${slug} ${w}: "${l}"`);
+          if (!VERBATIM.has(slug)) for (const l of lines) assert.ok(width(l) <= w, `${slug} ${w}: "${l}"`);
         }
       }
       if (w < 48) assertAllText(slug, props, w);

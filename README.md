@@ -2,7 +2,7 @@
 
 textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev).
 
-It needs Node.js 20 or newer and has no dependencies.
+It needs Node.js 20 or newer and has no dependencies. The Hermes plugin needs Node.js 22.13 or newer.
 
 ```console
 $ echo '{"component":"rank","props":{"items":[{"label":"/docs","value":12400},{"label":"/install","value":4100}]}}' | node bin/textcn.js render
@@ -25,6 +25,7 @@ $ node bin/textcn.js example gantt                 # working input to copy
 $ node bin/textcn.js schema gantt                  # JSON Schema of its props
 $ node bin/textcn.js render examples/demo.json     # several components, one message each
 $ node bin/textcn.js render data.json --mode telegram --json
+$ node bin/textcn.js render examples/recipes/workout-tracker.json --preset dashboard
 ```
 
 `node bin/textcn.js --help` lists every option. Bad input exits with status 2 and names the field. To type `textcn` instead of `node bin/textcn.js`, link `bin/textcn.js` into a folder on your `PATH`.
@@ -48,6 +49,8 @@ Every component has a named export. `check` is exported as `checklist`.
 | --- | --- | --- |
 | `mode` | `whatsapp`, `telegram`, `discord`, `terminal` | `whatsapp` |
 | `width` | 12 to 200 columns | 28, 32, 40 or 72 by mode |
+| `preset` | `minimal`, `dashboard`, `dense`, `uwu`, `accessible`. Replaces `theme` | none |
+| `plain` | `true` for simpler wording of the words textcn adds | `true` in `accessible` |
 | `theme` | `quiet`, `light` (thin bars), `playful` (emoji) | `quiet` |
 | `charset` | `unicode`, `ascii` (`--ascii`) | `unicode` |
 | `now` | ISO time for `timer` and `countdown`. Replaces `now` in their props | `now` in the props, else the current time |
@@ -56,16 +59,74 @@ Telegram output is escaped for `parse_mode: MarkdownV2`. The other modes need no
 
 ASCII mode changes what textcn draws. Your own text stays as written, so Japanese labels stay Japanese.
 
+## Presets
+
+They are made for WhatsApp at 28 columns, and work in every mode and with every component.
+
+| Preset | Look |
+| --- | --- |
+| `minimal` | Numbers without bars |
+| `dashboard` | Bars, and a line under each title |
+| `dense` | No blank lines inside a figure |
+| `uwu` | Emoji marks and cute words. Your own text and numbers stay as they are |
+| `accessible` | Words such as "Done:" instead of marks, and lists instead of charts. For screen readers and for readers who do not want to learn a key |
+
+`examples/rendered/preset-*.md` shows all of them.
+
+## Workout tracker in one call
+
+The `workout-tracker` recipe draws progress, totals, a calendar per month, monthly volume and milestones as one message. Only `months` is required.
+
+```js
+import { renderRecipe } from './src/index.js';
+
+renderRecipe('workout-tracker', {
+  sessions: 69,                                          // as reported
+  months: [{ month: '2026-10', days: [1, 2, 4], volume: 48312.5 }],
+}, { preset: 'dashboard' });                             // array of messages
+```
+
+It counts distinct workout days from `days`. When that differs from `sessions`, it prints both, points out the difference and does not call it an error. `examples/recipes/workout-tracker.json` is a full input with made-up data.
+
+To compose your own message, put components and recipes in `blocks` and add `"combine": true`. New recipes go into `src/recipes.js`: a schema and a function that returns blocks.
+
+## Calendars
+
+`marker` is `star` (`12*`), `bracket` (`[12]`) or `circled` (`⑫`). Below 28 columns, all three become a star. ASCII mode turns circles into stars.
+
+`"compact": true` leaves out the list of marked dates that the grid already shows. Labels stay: one label shared by all days is printed once, and different labels are listed with their dates.
+
+## Hermes plugin
+
+`hermes/textcn` is a Hermes plugin with three tools:
+
+- `textcn_render` draws one or more components as one message.
+- `textcn_workout_tracker` draws the workout recipe in one call.
+- `textcn_schema` returns the fields and an example of one component.
+
+`pnpm run plugin` builds a standalone copy in `dist/hermes/textcn`. To turn it on, copy that folder to `~/.hermes/plugins/textcn`, run `hermes plugins enable textcn` and restart Hermes. To remove it, run `hermes plugins disable textcn` and delete the folder.
+
+The tools only return text. They start one fixed program, `render.js`, which gets JSON on standard input. Node's permission model stops it from reading files outside the plugin, writing files or starting programs. Input is limited to 200,000 bytes, output to 100,000 characters and a call to 15 seconds.
+
+Hermes reads the JSON before the plugin sees it. Whole numbers arrive exactly. A decimal that arrives with more than 15 digits may have been rounded, so the plugin refuses it. A longer decimal that rounds to a short one, such as `0.10000000000000000001`, cannot be noticed. Send such a value as text.
+
+`scripts/hermes-smoke.py` loads the built plugin into a real Hermes with a temporary home folder.
+
 ## What it guarantees
 
-- No line is wider than the chosen width, and no emoji or accented letter is cut in half.
+- No line of prose or chart is wider than the chosen width, and no emoji or accented letter is cut in half.
+- Code and JSON are the exception: `terminal`, `annotate` and the payloads of `endpoint` keep every line whole, even when it is wider. What the reader copies still runs or parses. A line longer than a whole message is an error.
+- Numbers keep every digit. JSON input with more digits than JavaScript can hold is read exactly, and sums are decimal. In the library, a whole number above 9,007,199,254,740,991 is refused because JavaScript may already have rounded it. Pass a string, a BigInt or the result of `parseJson`.
+- A `display` text such as `12.4k` is followed by the exact value: `12.4k (12,437)`.
 - Text wraps. It is never shortened with an ellipsis.
 - Bars show proportions, and the exact number is printed next to them. `plot`, `spark` and `kpi` print low, high and last. Set `values: true` on `plot` to list every point.
 - `heatmap` and `activity` show ranges with a key. Use `matrix` when readers need each number.
 
 ## Limits
 
-- Chat apps pick their own font. Emoji, Asian text, block characters and Braille can come from a fallback font with another width, which shifts columns to their right. The default theme avoids emoji for this reason, and `ascii` is the safest choice.
+- Three or more backticks in a row would end the message's code block. In JSON they are escaped as `\u0060`. In other code, an invisible character is placed between them, except in Telegram and terminal mode.
+- Long output is split into several messages, which can also split a long payload between two lines.
+- Chat apps pick their own font. Emoji, Asian text, circled numbers, block characters and Braille can come from a fallback font with another width, which shifts columns to their right. The default theme avoids emoji for this reason, and `ascii` is the safest choice.
 - In a desktop browser test, Braille came out about a quarter wider than the text around it. In chat modes `plot` leaves a fifth of the line free for that and writes its x axis labels as text.
 - The default widths are cautious choices, not measurements of each app. A large text setting on the phone may need a smaller `width`.
 - Right-to-left text is kept, but the app decides its order inside a line.
@@ -75,10 +136,12 @@ ASCII mode changes what textcn draws. Your own text stays as written, so Japanes
 
 - `docs/catalog.md`: component map, props and what was left out
 - `examples/components/`: one input per component
-- `examples/rendered/`: all 47 components in each mode, theme and in ASCII
+- `examples/recipes/`: input for each recipe
+- `examples/rendered/`: all 47 components in each mode, theme, preset and in ASCII
+- `hermes/textcn/`: the Hermes plugin
 - `skills/textcn/SKILL.md`: instructions for agents
 
-`pnpm test` runs the tests, `pnpm run examples` rebuilds the rendered files, and `pnpm run archive` builds `dist/textcn-0.1.0.tar.gz`.
+`pnpm test` runs the tests, `pnpm run examples` rebuilds the rendered files, and `pnpm run archive` builds `dist/textcn-0.2.0.tar.gz`.
 
 ## License
 

@@ -3,16 +3,20 @@
 // Copyright (c) 2026 Keshav Bagaade. Full text in ../LICENSE.
 import { charts } from './charts.js';
 import { content } from './content.js';
-import { InputError, MIN_WIDTH, fail } from './layout.js';
+import { InputError, MIN_WIDTH, fail, spaced } from './layout.js';
+import { Exact, settle, unsafe } from './number.js';
+import { recipes } from './recipes.js';
 import { check } from './schema.js';
 import { structure } from './structure.js';
-import { clean, maxWidth, wrap } from './text.js';
-import { ASCII, THEMES } from './themes.js';
+import { clean, maxWidth, width, wrap } from './text.js';
+import { ASCII, PRESETS, THEMES, WORDS } from './themes.js';
 import { parseDate, time } from './time.js';
 
-export { InputError, MIN_WIDTH } from './layout.js';
+export { InputError, MIN_WIDTH, fail } from './layout.js';
 export { graphemes, width, wrap } from './text.js';
-export { THEMES } from './themes.js';
+export { PRESETS, THEMES } from './themes.js';
+export { Exact, parseJson } from './number.js';
+export { recipes } from './recipes.js';
 
 export const definitions = { ...content, ...structure, ...charts, ...time };
 
@@ -34,54 +38,91 @@ export function resolve(name) {
   return slug;
 }
 
-// Data a component prints as JSON stays as given. JSON.stringify escapes its control characters.
+// Data a component prints as JSON stays as given: printJson escapes its control characters.
+// Code keeps its tabs. Everything else is made safe to print.
 function cleanProps(slug, props) {
-  const raw = definitions[slug].raw ?? [];
+  const { raw = [], code = [] } = definitions[slug] ?? {};
   if (!props || typeof props !== 'object' || Array.isArray(props)) return props;
   return Object.fromEntries(Object.entries(props).map(([k, v]) =>
-    [clean(k), raw.includes(k) && typeof v === 'object' ? v : deepClean(v)]));
+    [clean(k), raw.includes(k) && typeof v === 'object' ? v : deepClean(v, `${slug}.${k}`, code.includes(k) ? '\t' : undefined)]));
 }
 
-function deepClean(v) {
-  if (typeof v === 'string') return clean(v);
-  if (Array.isArray(v)) return v.map(deepClean);
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [clean(k), deepClean(x)]));
+function deepClean(v, path, tab) {
+  if (typeof v === 'string') return clean(v, tab);
+  if (typeof v === 'number') return !Number.isFinite(v) || (Number.isInteger(v) && !Number.isSafeInteger(v)) ? unsafe(v, path) : v;
+  if (typeof v === 'bigint' || v instanceof Exact) return settle(v);
+  if (Array.isArray(v)) return v.map((x, i) => deepClean(x, `${path}[${i}]`, tab));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [clean(k), deepClean(x, `${path}.${k}`, tab)]));
   return v;
 }
 
 const pick = (table, name, what) => (Object.hasOwn(table, name) ? table[name]
   : fail(`Unknown ${what} "${name}". Known: ${Object.keys(table).join(', ')}`));
 
-const OPTIONS = ['mode', 'width', 'theme', 'charset', 'now'];
+const OPTIONS = ['mode', 'width', 'theme', 'charset', 'now', 'preset', 'plain'];
+const DEFAULT = { bars: true, charts: true, words: 'normal' };
 function settings(options) {
   for (const key of Object.keys(options)) {
     if (!OPTIONS.includes(key)) fail(`Unknown option "${key}". Known: ${OPTIONS.join(', ')}`);
   }
-  const { mode: name = 'whatsapp', theme = 'quiet', charset = 'unicode', now = Date.now() } = options;
+  const { mode: name = 'whatsapp', theme = 'quiet', charset = 'unicode', now = Date.now(), preset, plain } = options;
   const mode = pick(MODES, name, 'mode');
-  const w = options.width ?? mode.width;
+  const w = options.width instanceof Exact ? settle(options.width) : options.width ?? mode.width;
   if (!Number.isInteger(w) || w < MIN_WIDTH || w > MAX_WIDTH) fail(`width must be a whole number from ${MIN_WIDTH} to ${MAX_WIDTH}`);
-  const g = pick({ unicode: pick(THEMES, theme, 'theme'), ascii: ASCII }, charset, 'charset');
+  if (preset !== undefined && options.theme !== undefined) fail('preset already sets the theme. Leave one of them out');
+  if (plain !== undefined && typeof plain !== 'boolean') fail('plain must be true or false');
+  const look = preset === undefined ? DEFAULT : pick(PRESETS, preset, 'preset');
+  // Without charts the marks are words, which are ASCII already.
+  const g = pick({ unicode: look.g ?? pick(THEMES, theme, 'theme'), ascii: look.charts ? ASCII : look.g }, charset, 'charset');
   const at = typeof now === 'string' ? parseDate(now, 'now') : now instanceof Date ? now.getTime() : now;
   if (typeof at !== 'number' || Number.isNaN(new Date(at).getTime())) fail('now must be an ISO date, a Date or milliseconds');
-  return { mode, w, g, now: at, fixed: options.now !== undefined, chat: mode.fence };
+  const words = WORDS[plain ? 'plain' : plain === false && look.words === 'plain' ? 'normal' : look.words];
+  return { mode, w, g, look, words, now: at, fixed: options.now !== undefined, chat: mode.fence, ...verbatim() };
+}
+
+/** Lines of code are printed whole, even when they are wider than the message. This remembers which. */
+function verbatim() {
+  const kept = new Set();
+  kept.blocks = 0;
+  return { kept, verbatim: (lines) => { kept.blocks++; lines.forEach((l) => kept.add(l)); return lines; } };
+}
+
+function validated(name, schema, input) {
+  const props = cleanProps(name, input);
+  const error = check(schema, props, name);
+  return error ? fail(error) : props;
+}
+
+function titled(title, body, c) {
+  if (!title) return body;
+  const head = wrap(title, c.w);
+  if (c.look.underline) return [...head, c.g.rule.repeat(maxWidth(head)), ...body];
+  return c.look.dense || c.section ? [...head, ...body] : [...head, '', ...body];
 }
 
 function draw(name, input, c) {
   const slug = resolve(name);
-  const props = cleanProps(slug, input);
   const def = definitions[slug];
-  const error = check(def.schema, props, slug);
-  if (error) fail(error);
-  const title = def.heading ? def.heading(props) : props.title;
+  const props = validated(slug, def.schema, input);
   const child = (spec, w) => {
     if (w < MIN_WIDTH) fail(`frame leaves ${w} columns for its child, at least ${MIN_WIDTH} are needed`);
     return draw(spec.component, spec.props, { ...c, w });
   };
-  const body = def.render(props, { ...c, child }).map((l) => (def.keepSpaces ? l : l.replace(/[ \u2800]+$/, '')));
-  const lines = title ? [...wrap(title, c.w), '', ...body] : body;
-  if (maxWidth(lines) > c.w) throw new Error(`${slug} drew a line wider than ${c.w} columns. This is a textcn bug`);
+  const before = c.kept.blocks;
+  let body = def.render(props, { ...c, child })
+    .map((l) => (def.keepSpaces || c.kept.has(l) ? l : l.replace(/[ \u2800]+$/, '')));
+  if (c.look.dense && c.kept.blocks === before) body = body.filter(Boolean);
+  const lines = titled(def.heading ? def.heading(props) : props.title, body, c);
+  const wide = lines.find((l) => width(l) > c.w && !c.kept.has(l));
+  if (wide !== undefined) throw new Error(`${slug} drew a line wider than ${c.w} columns. This is a textcn bug`);
   return lines;
+}
+
+function drawRecipe(name, input, c) {
+  const recipe = pick(recipes, name, 'recipe');
+  const props = validated(name, recipe.schema, input);
+  const body = spaced(recipe.compose(props, c).map((b) => draw(b.component, b.props, { ...c, section: true })));
+  return props.title ? [...wrap(props.title, c.w), '', ...body] : body;
 }
 
 /** Lines of one component, without a fence. */
@@ -89,17 +130,16 @@ export const renderLines = (component, props, options = {}) =>
   draw(component, props, settings(options));
 
 // Three backticks in the data would end the fence early.
-const guard = (s) => s.replace(/`(?=`)/g, '`\u200b');
+const guard = (s) => s.replace(/`{3,}/g, (run) => run.match(/`{1,2}/g).join('\u200b'));
 const fenced = (lines, mode) => {
   const body = lines.join('\n');
   if (!mode.fence) return body;
   return `\`\`\`\n${mode.escape ? mode.escape(body) : guard(body)}\n\`\`\``;
 };
 
-/** One component as an array of messages, each within the app's length limit. */
-export function renderMessages(component, props, options = {}) {
-  const c = settings(options);
-  let rest = draw(component, props, c);
+/** Lines as messages, each within the app's length limit. */
+function pack(lines, c) {
+  let rest = lines;
   const out = [];
   while (rest.length) {
     let n = rest.length;
@@ -113,43 +153,73 @@ export function renderMessages(component, props, options = {}) {
         else hi = mid - 1;
       }
       n = lo;
+      if (fenced(rest.slice(0, 1), c.mode).length > c.mode.limit) {
+        fail(`One line of code has ${rest[0].length} characters. A message holds ${c.mode.limit}, and breaking the line would change it`);
+      }
       const blank = rest.lastIndexOf('', lo);
       if (blank > lo / 2) n = blank;
     }
     out.push(fenced(rest.slice(0, n), c.mode));
     rest = rest.slice(n);
-    while (rest[0] === '') rest = rest.slice(1);
+    while (rest[0] === '' && !c.kept.has('')) rest = rest.slice(1);
   }
   return out;
+}
+
+/** One component as an array of messages. */
+export function renderMessages(component, props, options = {}) {
+  const c = settings(options);
+  return pack(draw(component, props, c), c);
 }
 
 /** One component as text ready to send. Longer than one message: parts are separated by a blank line. */
 export const render = (component, props, options = {}) => renderMessages(component, props, options).join('\n\n');
 
-/** { component, props, options? }, an array of them, or { options?, blocks }. Returns an array of messages. */
+/** A recipe as an array of messages: one, or more when it is longer than the app allows. */
+export function renderRecipe(recipe, props, options = {}) {
+  const c = settings(options);
+  return pack(drawRecipe(recipe, props, c), c);
+}
+
+/**
+ * { component, props, options? } or { recipe, props, options? }, an array of them, or
+ * { options?, blocks, combine? }. Returns an array of messages, or one message when combine is true.
+ */
 export function renderDocument(input, options = {}) {
   const doc = Array.isArray(input) ? { blocks: input } : input;
   if (!doc || typeof doc !== 'object') fail('Input must be a JSON object or array');
+  if (doc.blocks) {
+    const extra = Object.keys(doc).find((k) => !['blocks', 'options', 'combine'].includes(k));
+    if (extra) fail(`Unknown field "${extra}" next to blocks. Known: blocks, options, combine`);
+  }
+  if (![undefined, true, false].includes(doc.combine)) fail('combine must be true or false');
   const blocks = doc.blocks ?? [doc];
   if (!Array.isArray(blocks) || !blocks.length) fail('blocks must be a list with at least one item');
   const shared = doc.blocks ? doc.options : {};
-  return blocks.flatMap((b, i) => {
+  const c = doc.combine ? settings({ ...shared, ...options }) : null;
+  const parts = blocks.map((b, i) => {
     const at = doc.blocks ? `blocks[${i}]: ` : '';
-    const extra = Object.keys(b ?? {}).find((k) => !['component', 'props', 'options'].includes(k));
-    if (!b?.component || !b.props) fail(`${at}needs component and props`);
+    const extra = Object.keys(b ?? {}).find((k) => !['component', 'recipe', 'props', 'options'].includes(k));
+    if (!(b?.component || b?.recipe) || !b.props) fail(`${at}needs component and props, or recipe and props`);
+    if (b.component && b.recipe) fail(`${at}has both component and recipe`);
     if (extra) fail(`${at}unknown field "${extra}". Put component data inside props`);
+    if (c && b.options) fail(`${at}combined blocks share one set of options. Move options next to blocks`);
     try {
-      return renderMessages(b.component, b.props, { ...shared, ...b.options, ...options });
+      const own = c ?? settings({ ...shared, ...b.options, ...options });
+      const lines = b.recipe ? drawRecipe(b.recipe, b.props, own) : draw(b.component, b.props, own);
+      return c ? lines : pack(lines, own);
     } catch (e) {
       if (e instanceof InputError) e.message = at + e.message;
       throw e;
     }
   });
+  return c ? pack(spaced(parts), c) : parts.flat();
 }
 
-export function schema(component) {
-  const slug = resolve(component);
-  return { $schema: 'https://json-schema.org/draft/2020-12/schema', title: slug, ...definitions[slug].schema };
+/** JSON Schema of the props of a component or recipe. */
+export function schema(name) {
+  const [title, def] = Object.hasOwn(recipes, name) ? [name, recipes[name]] : [resolve(name), definitions[resolve(name)]];
+  return { $schema: 'https://json-schema.org/draft/2020-12/schema', title, ...def.schema };
 }
 
 /** Named renderers: rank(props, options) and so on, one per MDXCN component. */

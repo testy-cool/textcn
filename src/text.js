@@ -5,15 +5,15 @@ const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
 const ZERO = /^[\p{Mark}\p{Default_Ignorable_Code_Point}\u200b\u1160-\u11ff]$/u;
 const EMOJI = /\p{Emoji_Presentation}/u;
 
-/** Remove terminal escapes and control characters, normalise newlines and tabs. */
-export function clean(value) {
+/** Remove terminal escapes and control characters and normalise newlines. Only code keeps its tabs. */
+export function clean(value, tab = '    ') {
   return String(value)
     .toWellFormed()
     .replace(/\r\n?|[\u2028\u2029]/g, '\n')
-    .replace(/\t/g, '    ')
     .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
     .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '')
-    .replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, '');
+    .replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '')
+    .replace(/\t/g, tab);
 }
 
 export const graphemes = (text) => Array.from(segmenter.segment(text), (s) => s.segment);
@@ -34,6 +34,7 @@ function isWide(cp) {
 /** Columns taken by one grapheme: 0, 1 or 2. */
 export function graphemeWidth(g) {
   if (g.length === 1 && g >= ' ' && g <= '~') return 1;
+  if (g === '\t') return 4;
   if (g.includes('\ufe0e')) return 1;
   if (g.includes('\ufe0f') || EMOJI.test(g)) return 2;
   let total = 0;
@@ -41,7 +42,8 @@ export function graphemeWidth(g) {
   return Math.min(total, 2);
 }
 
-export const width = (text) => graphemes(text).reduce((n, g) => n + graphemeWidth(g), 0);
+const PLAIN = /^[ -~]*$/;
+export const width = (text) => (PLAIN.test(text) ? text.length : graphemes(text).reduce((n, g) => n + graphemeWidth(g), 0));
 export const maxWidth = (texts) => texts.reduce((n, t) => Math.max(n, width(t)), 0);
 export const padEnd = (text, w) => text + ' '.repeat(Math.max(0, w - width(text)));
 export const padStart = (text, w) => ' '.repeat(Math.max(0, w - width(text))) + text;
@@ -114,51 +116,5 @@ export function wrap(text, w) {
   return lines;
 }
 
-/**
- * Wrap one line of code without losing a space. Continuations indent further than nested code.
- * A single space at a break stays at the end of its line. A longer run moves to the next line,
- * where it can be seen. exact keeps all leading spaces, otherwise a deep indent is reduced.
- */
-export function wrapCode(line, w, exact = false) {
-  if (width(line) <= w) return [line];
-  const indent = Math.min(line.match(/^ */)[0].length, exact ? Infinity : Math.floor(w / 2) - 2);
-  const next = ' '.repeat(Math.min(indent + (w >= 20 ? 4 : 2), Math.floor(w / 2)));
-  const out = [];
-  let prefix = exact ? '' : ' '.repeat(indent);
-  let rest = graphemes(exact ? line : line.trimStart());
-  while (rest.length) {
-    const room = w - prefix.length;
-    let used = 0;
-    let n = 0;
-    while (n < rest.length && used + graphemeWidth(rest[n]) <= room) used += graphemeWidth(rest[n++]);
-    if (n < rest.length) {
-      // Break at a space when the word it would cut fits on the next line.
-      let start = n;
-      while (start && rest[start - 1] !== ' ') start--;
-      let end = n;
-      while (end < rest.length && rest[end] !== ' ') end++;
-      let run = start;
-      while (run && rest[run - 1] === ' ') run--;
-      if (start - run > 1) start = run;
-      if (run && width(rest.slice(start, end).join('')) <= w - next.length) n = start;
-    }
-    out.push(prefix + rest.slice(0, n).join(''));
-    rest = rest.slice(n);
-    prefix = next;
-  }
-  return out;
-}
-
-/** Shrink every indent level to 2 or 1 columns when code is too wide, keeping the nesting. */
-export function compactIndent(lines, w) {
-  if (lines.every((l) => width(l) <= w)) return lines;
-  const levels = [...new Set(lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length))].sort((a, b) => a - b);
-  const step = (levels.length - 1) * 2 <= w / 3 ? 2 : 1;
-  return lines.map((l) => {
-    const by = l.match(/^ */)[0].length;
-    return ' '.repeat(Math.min(by, Math.max(0, levels.indexOf(by)) * step)) + l.slice(by);
-  });
-}
-
-export const wrapCodeBlock = (code, w, exact) =>
-  code.replace(/\n+$/, '').split('\n').flatMap((l) => wrapCode(l, w, exact));
+/** Lines of code as written. Breaking one would change what the reader copies. */
+export const codeLines = (code) => code.replace(/\n+$/, '').split('\n');

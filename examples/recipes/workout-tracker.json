@@ -1,0 +1,58 @@
+{
+  "recipe": "workout-tracker",
+  "props": {
+    "title": "Workout log (sample data)",
+    "sessions": 69,
+    "progress": {
+      "value": 142.5,
+      "target": 150,
+      "unit": "kg deadlift"
+    },
+    "stats": [
+      {
+        "label": "minutes on average",
+        "value": 52
+      }
+    ],
+    "months": [
+      {
+        "month": "2026-09",
+        "days": [2, 3, 4, 5, 7, 11, 12, 13, 17, 18, 19, 20, 21, 24, 25, 26],
+        "volume": 41250
+      },
+      {
+        "month": "2026-10",
+        "days": [1, 2, 3, 4, 8, 9, 13, 14, 18, 19, 20, 21, 22, 24, 25, 29, 30, 31],
+        "volume": 48312.5
+      },
+      {
+        "month": "2026-11",
+        "days": [4, 5, 6, 7, 9, 10, 12, 14, 17, 18, 19, 23, 24, 25, 28, 29, 30],
+        "volume": 45980
+      },
+      {
+        "month": "2026-12",
+        "days": [2, 3, 5, 7, 11, 12, 14, 15, 16, 18, 19, 20, 21, 22],
+        "volume": 38407.5
+      }
+    ],
+    "volumeUnit": "kg",
+    "milestones": [
+      {
+        "date": "Oct 4",
+        "label": "First 5 km run",
+        "state": "done"
+      },
+      {
+        "date": "Nov 21",
+        "label": "100 kg squat",
+        "state": "done"
+      },
+      {
+        "date": "Mar 1",
+        "label": "150 kg deadlift",
+        "state": "next"
+      }
+    ]
+  }
+}

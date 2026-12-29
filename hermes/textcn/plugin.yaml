@@ -1,0 +1,8 @@
+name: textcn
+version: 0.2.0
+description: Draws tables, charts, calendars and workout summaries as plain text for chat messages. Returns text and sends nothing.
+license: MIT
+provides_tools:
+  - textcn_render
+  - textcn_workout_tracker
+  - textcn_schema

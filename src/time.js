@@ -1,10 +1,11 @@
 // MDXCN graph components about dates: gantt, calendar, timer, countdown. All times are UTC.
 import { bool, either, list, num, obj, oneOf, str, text, unit } from './schema.js';
-import { wrap } from './text.js';
-import { BAR_MAX, calc, cellsIn, ends, facts, fail, filled, fmt, hang, pairs, pct, spaced } from './layout.js';
+import { padStart, wrap } from './text.js';
+import { BAR_MAX, cellsIn, compare, ends, facts, fail, filled, fmt, hang, pairs, pct, percentOf, spaced } from './layout.js';
+import { ASCII } from './themes.js';
 
 const title = { title: str };
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
 /** Milliseconds for an ISO date, or a date and time that states its offset. */
@@ -40,13 +41,13 @@ const gantt = {
     };
     const rows = items.map((i, n) => {
       const [a, b] = [read(i.start, `gantt.items[${n}].start`), read(i.end, `gantt.items[${n}].end`)];
-      if (b < a) fail(`gantt.items[${n}] ends before it starts`);
+      if (compare(b, a) < 0) fail(`gantt.items[${n}] ends before it starts`);
       return { ...i, a, b };
     });
     const now = progress === undefined ? null : read(progress, 'gantt.progress');
     const lo = dated ? Math.min(...rows.map((r) => r.a)) : 0;
     const hi = dated ? Math.max(...rows.map((r) => r.b)) : 1;
-    const say = dated ? (t) => (t % 86400000 ? moment(t) : day(t)) : (v) => `${fmt(calc(v * 100))}%`;
+    const say = dated ? (t) => (t % 86400000 ? moment(t) : day(t)) : (v) => `${fmt(percentOf(v, 10000))}%`;
     const at = (v, cells) => (hi === lo ? 0 : Math.round(((v - lo) / (hi - lo)) * cells));
     const w = Math.min(c.w, BAR_MAX);
     const cells = cellsIn(w, c.g.fill);
@@ -58,14 +59,14 @@ const gantt = {
       const n = filled(r.complete ?? 0, b - a);
       return [
         ...(r.complete === undefined ? wrap(r.label, w) : ends(r.label, `${pct(r.complete)} done`, w)),
-        c.g.track.repeat(a) + c.g.fill.repeat(n) + c.g.left.repeat(b - a - n) + c.g.track.repeat(cells - b),
-        ...wrap(r.a === r.b ? say(r.a) : `${say(r.a)} to ${say(r.b)}`, w),
+        ...(c.look.charts ? [c.g.track.repeat(a) + c.g.fill.repeat(n) + c.g.left.repeat(b - a - n) + c.g.track.repeat(cells - b)] : []),
+        ...wrap(compare(r.a, r.b) === 0 ? say(r.a) : `${say(r.a)} to ${say(r.b)}`, w),
       ];
     });
     return spaced([
       ...bodies,
       [
-        ...facts([`${c.g.fill} done`, `${c.g.left} left`], c.w),
+        ...(c.look.charts ? facts([`${c.g.fill} done`, `${c.g.left} left`], c.w) : []),
         ...(now === null ? [] : wrap(`Now: ${say(now)}`, c.w)),
         ...(ticks ? wrap(`Scale: ${ticks.join(', ')}`, c.w) : []),
       ],
@@ -74,11 +75,29 @@ const gantt = {
 };
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MARKERS = ['star', 'bracket', 'circled'];
+/** The marker that is drawn. Brackets and circles need 28 columns, and circles are not ASCII. */
+export const markerFor = (marker, c) => (c.w < 28 || (marker === 'circled' && c.g === ASCII) ? 'star' : marker);
+export const markerKey = (marker, c) => ({ star: '*', bracket: '[ ]', circled: c.g.ring })[markerFor(marker, c)];
+const circled = (d) => String.fromCodePoint(d <= 20 ? 0x245f + d : 0x323c + d);
+
+/** Marks that share a label and an accent, as [mark, days]. */
+function grouped(marks) {
+  const groups = new Map();
+  for (const m of marks) {
+    const key = JSON.stringify([m.label, Boolean(m.accent)]);
+    if (!groups.has(key)) groups.set(key, [m, new Set()]);
+    groups.get(key)[1].add(m.day);
+  }
+  return [...groups.values()].map(([m, days]) => [m, [...days]]);
+}
+
 const calendar = {
   schema: obj({ year: num, month: num }, {
     ...title, weekStartsOn: oneOf(0, 1), today: num, marks: list(obj({ day: num }, { label: str, accent: bool }), 0),
+    marker: oneOf(...MARKERS), compact: bool, weekdays: bool,
   }),
-  render: ({ year, month, weekStartsOn = 1, today, marks = [] }, c) => {
+  render: ({ year, month, weekStartsOn = 1, today, marks = [], marker = 'star', compact = false, weekdays = true }, c) => {
     if (!Number.isInteger(year) || year < 1583 || year > 9999) fail('calendar.year must be a whole number from 1583 to 9999');
     if (!Number.isInteger(month) || month < 1 || month > 12) fail('calendar.month must be 1 to 12');
     const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
@@ -90,10 +109,20 @@ const calendar = {
     if (today !== undefined) inMonth(today, 'calendar.today');
     const head = wrap(`${MONTHS[month - 1]} ${year}`, c.w);
     const marked = new Set(marks.map((m) => m.day));
-    const days = [...marks].sort((a, b) => a.day - b.day)
-      .map((m) => [m.day + (m.accent ? ` ${c.g.mark}` : ''), m.label ?? 'marked']);
-    if (today !== undefined) days.unshift([String(today), 'today']);
+    const style = markerFor(marker, c);
+    const sorted = [...marks].sort((a, b) => a.day - b.day);
+    const groups = grouped(sorted);
+    const date = (m, days) => days.join(', ') + (m.accent ? ` ${c.g.mark}` : '');
+    let days;
+    if (!c.look.charts) days = groups.map(([m, d]) => [m.label ?? c.words.marked, date(m, d)]);
+    else if (!compact) days = sorted.map((m) => [date(m, [m.day]), m.label ?? c.words.marked]);
+    // The grid already shows which days are marked. Only what it cannot show is written out.
+    else if (groups.length === 1 && groups[0][1].length > 1 && !groups[0][0].accent) {
+      days = groups[0][0].label === undefined ? [] : [[markerKey(marker, c), groups[0][0].label]];
+    } else days = groups.filter(([m]) => m.label !== undefined || m.accent).map(([m, d]) => [date(m, d), m.label ?? '']);
+    if (today !== undefined) days.unshift(c.look.charts ? [String(today), c.words.today] : [c.words.today, String(today)]);
     const notes = days.length ? pairs(days, c.w) : [];
+    if (!c.look.charts) return [...head, ...notes];
     if (c.w < 21) {
       // No room for seven columns: one row per weekday with its dates.
       const rows = Array.from({ length: 7 }, (_, i) => {
@@ -102,14 +131,16 @@ const calendar = {
         for (let d = 1 + ((wd - first + 7) % 7); d <= count; d += 7) dates.push(`${d}${marked.has(d) ? '*' : ''}`);
         return hang(`${WEEKDAYS[wd].slice(0, 2)} `, dates.join(' '), c.w);
       });
-      return spaced([head, rows.flat(), notes]);
+      return spaced(compact ? [[...head, ...rows.flat()], notes] : [head, rows.flat(), notes]);
     }
-    // 28 columns fit [18] for today. Below that, today is only in the list under the month.
+    // 28 columns fit [18]. Without brackets as the marker they show today, unless that day is marked.
     const wide = c.w >= 28;
     const cw = wide ? 4 : 3;
     const box = (d) => {
       const n = String(d).padStart(2);
-      if (wide && d === today) return `[${n}]`;
+      if (marked.has(d) && style === 'bracket') return `[${n}]`;
+      if (marked.has(d) && style === 'circled') return ` ${padStart(circled(d), 2)} `;
+      if (wide && d === today && !marked.has(d) && style !== 'bracket') return `[${n}]`;
       return `${wide ? ' ' : ''}${n}${marked.has(d) ? '*' : ' '}`;
     };
     const lead = (first - weekStartsOn + 7) % 7;
@@ -117,7 +148,8 @@ const calendar = {
     const names = Array.from({ length: 7 }, (_, i) => `${wide ? ' ' : ''}${WEEKDAYS[(i + weekStartsOn) % 7].slice(0, 2)} `);
     const weeks = [];
     for (let i = 0; i < slots.length; i += 7) weeks.push(slots.slice(i, i + 7).join(''));
-    return spaced([head, [names.join(''), ...weeks], notes]);
+    const grid = [...(weekdays ? [names.join('')] : []), ...weeks];
+    return spaced(compact ? [[...head, ...grid], notes] : [head, grid, notes]);
   },
 };
 

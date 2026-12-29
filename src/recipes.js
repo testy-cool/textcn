@@ -1,0 +1,99 @@
+// Recipes: one input that becomes several components in one message. compose(props, c) returns blocks
+// of { component, props }. c is the drawing context, so a recipe can fit the width and the preset.
+import { bool, list, num, obj, oneOf, pos, str, text, whole } from './schema.js';
+import { compare, fail, facts, fmt, ratio, show, subtract } from './layout.js';
+import { MONTHS, markerKey, parseDate } from './time.js';
+
+const note = (body, title) => ({ component: 'frame', props: { text: body, ...(title ? { title } : {}) } });
+
+const workout = {
+  description: 'Progress, totals, a calendar per month, monthly volume and milestones of a workout log. '
+    + 'Reported sessions and distinct workout days are both kept. A difference is pointed out, not corrected.',
+  schema: obj({
+    months: list(obj({
+      month: { ...str, description: 'Such as 2026-10' },
+      days: { ...list(num, 0), description: 'Days of the month with a workout. A repeated day is counted once' },
+    }, { volume: { ...pos, description: 'Leave out when it is not known' } })),
+  }, {
+    title: str,
+    sessions: { ...whole, description: 'Number of sessions as reported. Never adjust it to match the days' },
+    progress: obj({ value: pos, target: pos }, { unit: str }),
+    stats: list(obj({ label: str, value: text }, { accent: bool }), 0),
+    volumeUnit: str,
+    milestones: list(obj({ label: str }, { date: str, state: oneOf('done', 'now', 'next'), note: str }), 0),
+    marker: oneOf('star', 'bracket', 'circled'),
+    weekStartsOn: oneOf(0, 1),
+    today: { ...str, description: 'ISO date, shown in its month when that month is given. Not shown without calendars' },
+  }),
+  compose: ({ months: given, sessions, progress, stats = [], volumeUnit, milestones = [], marker = 'star', weekStartsOn = 1, today }, c) => {
+    const at = 'workout-tracker';
+    const w = c.words;
+    if (today !== undefined) parseDate(today, `${at}.today`);
+    const months = given.map((m, i) => {
+      const [, year, month] = /^(\d{4})-(\d{2})$/.exec(m.month) ?? [];
+      if (!(year >= 1583 && month >= 1 && month <= 12)) fail(`${at}.months[${i}].month must look like 2026-10, got "${m.month}"`);
+      if (given.findIndex((x) => x.month === m.month) < i) fail(`${at}.months[${i}].month repeats ${m.month}`);
+      const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      m.days.forEach((d, n) => {
+        if (!Number.isInteger(d) || d < 1 || d > last) fail(`${at}.months[${i}].days[${n}] must be a day from 1 to ${last}`);
+      });
+      return { ...m, year: Number(year), number: Number(month), days: [...new Set(m.days)].sort((a, b) => a - b) };
+    }).sort((a, b) => a.year - b.year || a.number - b.number);
+    const blocks = [];
+
+    if (progress) {
+      const { value, target, unit } = progress;
+      if (compare(target, 0) === 0) fail(`${at}.progress.target must be above 0`);
+      const caption = `${fmt(value)} of ${fmt(target)}${unit ? ` ${unit}` : ''}`;
+      blocks.push(compare(value, target) > 0
+        ? { component: 'bullet', props: { title: w.progress, items: [{ label: unit ?? w.progress, value, target }] } }
+        : { component: 'meter', props: { title: w.progress, value: ratio(value, target), caption } });
+    }
+
+    const distinct = months.reduce((n, m) => n + m.days.length, 0);
+    const totals = [
+      ...(sessions === undefined ? [] : [{ value: sessions, label: w.sessions }]),
+      { value: distinct, label: w.distinct },
+      ...stats,
+    ];
+    blocks.push(c.look.dense
+      ? note(facts(totals.map((s) => `${show(s.value)} ${s.label}`), c.w).join('\n'), w.totals)
+      : { component: 'stat', props: { title: w.totals, items: totals } });
+    if (sessions !== undefined && sessions !== distinct) {
+      const [more, less] = compare(sessions, distinct) > 0 ? [sessions, distinct] : [distinct, sessions];
+      blocks.push(note(w.differ(fmt(subtract(more, less)))));
+    }
+
+    const name = (m) => `${MONTHS[m.number - 1]} ${m.year}`;
+    if (c.look.charts) {
+      const [first, ...rest] = months.map((m, i) => ({
+        component: 'calendar',
+        props: {
+          year: m.year, month: m.number, weekStartsOn, marker, compact: true, weekdays: !(c.look.dense && i),
+          marks: m.days.map((day) => ({ day })),
+          ...(today?.slice(0, 7) === m.month ? { today: Number(today.slice(8, 10)) } : {}),
+        },
+      }));
+      first.props.title = `${w.days}, marked ${markerKey(marker, c)}`;
+      blocks.push(first, ...rest);
+    } else {
+      const spell = ({ days }) => (days.length ? `${days.length} ${days.length === 1 ? 'day' : 'days'}: ${days.join(', ')}` : 'None');
+      blocks.push({ component: 'faq', props: { title: w.days, items: months.map((m) => ({ question: name(m), answer: spell(m) })) } });
+    }
+
+    const known = months.filter((m) => m.volume !== undefined);
+    if (known.length) {
+      const unknown = months.filter((m) => m.volume === undefined).map(name);
+      const oneYear = months[0].year === months.at(-1).year;
+      blocks.push({ component: 'rank', props: {
+        title: w.volume + (volumeUnit ? ` (${volumeUnit})` : ''), order: 'given',
+        items: known.map((m) => ({ label: MONTHS[m.number - 1].slice(0, c.look.charts ? 3 : undefined) + (oneYear ? '' : ` ${m.year}`), value: m.volume })),
+      } });
+      if (unknown.length) blocks.push(note(w.missing(unknown.join(', '))));
+    }
+    if (milestones.length) blocks.push({ component: 'timeline', props: { title: w.milestones, events: milestones } });
+    return blocks;
+  },
+};
+
+export const recipes = { 'workout-tracker': workout };

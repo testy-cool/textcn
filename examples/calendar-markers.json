@@ -1,0 +1,88 @@
+{
+  "blocks": [
+    {
+      "component": "calendar",
+      "props": {
+        "title": "Star",
+        "year": 2026,
+        "month": 10,
+        "compact": true,
+        "marker": "star",
+        "marks": [
+          {
+            "day": 3,
+            "label": "push"
+          },
+          {
+            "day": 9,
+            "label": "legs"
+          },
+          {
+            "day": 21,
+            "label": "push"
+          },
+          {
+            "day": 28,
+            "label": "legs"
+          }
+        ]
+      }
+    },
+    {
+      "component": "calendar",
+      "props": {
+        "title": "Bracket",
+        "year": 2026,
+        "month": 10,
+        "compact": true,
+        "marker": "bracket",
+        "marks": [
+          {
+            "day": 3,
+            "label": "push"
+          },
+          {
+            "day": 9,
+            "label": "legs"
+          },
+          {
+            "day": 21,
+            "label": "push"
+          },
+          {
+            "day": 28,
+            "label": "legs"
+          }
+        ]
+      }
+    },
+    {
+      "component": "calendar",
+      "props": {
+        "title": "Circled",
+        "year": 2026,
+        "month": 10,
+        "compact": true,
+        "marker": "circled",
+        "marks": [
+          {
+            "day": 3,
+            "label": "push"
+          },
+          {
+            "day": 9,
+            "label": "legs"
+          },
+          {
+            "day": 21,
+            "label": "push"
+          },
+          {
+            "day": 28,
+            "label": "legs"
+          }
+        ]
+      }
+    }
+  ]
+}

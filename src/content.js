@@ -1,6 +1,7 @@
 // The 12 MDXCN content components: callout to faq.
 import { bool, either, list, obj, oneOf, str, text } from './schema.js';
-import { compactIndent, maxWidth, wrap, wrapCode, wrapCodeBlock } from './text.js';
+import { printJson } from './number.js';
+import { codeLines, maxWidth, wrap } from './text.js';
 import { accent, fail, hang, indent, pairs, spaced } from './layout.js';
 
 const title = { title: str };
@@ -34,9 +35,9 @@ const steps = {
 };
 
 const terminal = {
-  keepSpaces: true,
+  code: ['lines'],
   schema: obj({ lines: list(str) }, title),
-  render: ({ lines }, c) => lines.flatMap((l) => wrapCodeBlock(l, c.w, true)),
+  render: ({ lines }, c) => c.verbatim(lines.flatMap(codeLines)),
 };
 
 const KINDS = ['added', 'changed', 'deprecated', 'removed', 'fixed', 'security'];
@@ -51,25 +52,15 @@ const changelog = {
 
 const MARK = /\s*(?:\/\/|#|--|;|\/\*|<!--)\s*\((\d+)\)\s*(?:\*\/|-->)?\s*$/;
 const annotate = {
-  keepSpaces: true,
+  code: ['code'],
   schema: obj({ code: str, notes: list(str) }, title),
   render: ({ code, notes }, c) => {
-    const seen = new Set();
-    const gutter = String(notes.length).length + 3;
-    const source = code.replace(/\n+$/, '').split('\n');
-    const marks = source.map((l) => Number(l.match(MARK)?.[1] ?? 0));
-    const bare = compactIndent(source.map((l, i) => (marks[i] ? l.replace(MARK, '') : l)), c.w - gutter);
-    const lines = bare.flatMap((line, at) => {
-      const n = marks[at];
-      if (n) {
-        if (!notes[n - 1]) fail(`annotate.code uses marker (${n}) but there are ${notes.length} note(s)`);
-        seen.add(n);
-      }
-      return wrapCode(line, c.w - gutter)
-        .map((l, i) => (n && !i ? `[${n}]`.padEnd(gutter) : l && ' '.repeat(gutter)) + l);
-    });
+    const lines = codeLines(code);
+    const seen = new Set(lines.map((l) => Number(l.match(MARK)?.[1] ?? 0)));
+    for (const n of seen) if (n && !notes[n - 1]) fail(`annotate.code uses marker (${n}) but there are ${notes.length} note(s)`);
     notes.forEach((_, i) => { if (!seen.has(i + 1)) fail(`annotate.notes[${i}] has no (${i + 1}) marker in the code`); });
-    return [...lines, '', ...notes.flatMap((n, i) => hang(`[${i + 1}]`.padEnd(gutter), n, c.w))];
+    const gutter = String(notes.length).length + 3;
+    return [...c.verbatim(lines), '', ...notes.flatMap((n, i) => hang(`(${i + 1})`.padEnd(gutter), n, c.w))];
   },
 };
 
@@ -114,20 +105,17 @@ const env = {
   })),
 };
 
-// JSON.stringify leaves these control characters and line separators as they are.
-const printJson = (v) => JSON.stringify(v, null, 2)
-  .replace(/[\x7f-\x9f\u2028\u2029]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`);
 const payload = either(str, { type: ['object', 'array'] });
 const endpoint = {
-  keepSpaces: true,
   raw: ['request', 'response'],
+  code: ['request', 'response'],
   schema: obj({ method: str, path: str }, {
     ...title, description: str, request: payload, response: payload,
     params: list(obj({ name: str }, { type: str, description: str, required: bool })),
   }),
   render: ({ method, path, description, params = [], request, response }, c) => {
     const code = (label, v) => (v === undefined ? []
-      : [label, ...indent(wrapCodeBlock(typeof v === 'string' ? v : printJson(v), c.w - 2))]);
+      : [label, ...c.verbatim(codeLines(typeof v === 'string' ? v : printJson(v)))]);
     return spaced([
       [...wrap(`${method} ${path}`, c.w), ...(description ? wrap(description, c.w) : [])],
       params.flatMap((p) => [

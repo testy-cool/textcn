@@ -2,8 +2,9 @@
 import { bool, either, list, num, obj, oneOf, pos, str, text, unit, visualOnly } from './schema.js';
 import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
 import {
-  BAR_MAX, accent, bar, barRows, beside, calc, cellsIn, chunk, columns, difference, facts, fail, filled, fmt,
-  heatKey, heatLevel, indent, pairs, pct, plotGrid, range, sameLength, show, signed, spaced, spark, table,
+  BAR_MAX, accent, add, bar, barRows, beside, calc, cellsIn, chunk, columns, compare, difference, facts, fail, filled, fmt, hang,
+  heatKey, heatLevel, indent, least, most, pairs, pct, plotGrid, range, ratio, sameLength, show, shown, signed, spaced, spark,
+  subtract, sum,
 } from './layout.js';
 import { parseDate, day } from './time.js';
 
@@ -26,17 +27,18 @@ const kpi = {
   render: ({ value, label, hint, data }, c) => [
     ...wrap(show(value), c.w),
     ...facts([label, hint].filter(Boolean), c.w),
-    ...(data ? ['', ...spark(data, c), ...wrap(range(data), c.w)] : []),
+    ...(data ? ['', ...spark(data, c), ...wrap(range(data, c), c.w)] : []),
   ],
 };
 
 const rank = {
-  schema: obj({ items: list(obj({ label: str, value: pos }, { display: str, accent: bool })) }, { ...title, ...palette }),
-  render: ({ items }, c) => {
+  schema: obj({ items: list(obj({ label: str, value: pos }, { display: str, accent: bool })) },
+    { ...title, ...palette, order: oneOf('value', 'given') }),
+  render: ({ items, order = 'value' }, c) => {
     const max = Math.max(...items.map((i) => i.value));
-    const sorted = items.toSorted((a, b) => b.value - a.value);
+    const sorted = order === 'given' ? items : items.toSorted((a, b) => compare(b.value, a.value));
     return barRows(sorted.map((i) => ({
-      label: accent(i, c), value: i.display ?? fmt(i.value),
+      label: accent(i, c), value: i.display === undefined ? fmt(i.value) : shown(i.display, i.value),
       draw: (w) => bar(max ? i.value / max : 0, w, c.g, false),
     })), c);
   },
@@ -47,11 +49,12 @@ const funnel = {
   render: ({ steps }, c) => {
     const first = steps[0].value;
     if (!first) fail('funnel.steps[0].value must be above 0, later steps are a share of it');
-    const over = steps.findIndex((s) => s.value > first);
+    const over = steps.findIndex((s) => compare(s.value, first) > 0);
     if (over > 0) fail(`funnel.steps[${over}].value is larger than the first step. Use rank`);
     return barRows(steps.map((s, i) => ({
       label: s.label,
-      value: (s.display ?? fmt(s.value)) + (i ? `  ${pct(s.value / first).padStart(5)}` : c.w >= 40 ? ' '.repeat(7) : ''),
+      value: (s.display === undefined ? fmt(s.value) : shown(s.display, s.value))
+        + (i ? `  ${pct(ratio(s.value, first)).padStart(5)}` : c.w >= 40 ? ' '.repeat(7) : ''),
       draw: (w) => bar(s.value / first, w, c.g),
     })), c).map((l) => l.trimEnd());
   },
@@ -65,14 +68,14 @@ const slope = {
       .map((f) => items.map(f));
     const [aw, bw, dw] = [a, b, d].map(maxWidth);
     const change = items.map((_, n) =>
-      `${padStart(a[n], aw)} ${c.g.arrow} ${padStart(b[n], bw)}  ${padStart(d[n], dw)}`);
+      `${padStart(a[n], aw)} ${c.g.to} ${padStart(b[n], bw)}  ${padStart(d[n], dw)}`);
     const named = [fromLabel, toLabel].map((l) => l !== undefined);
-    const head = named[0] && named[1] ? wrap(`${fromLabel} ${c.g.arrow} ${toLabel}, change`, c.w)
+    const head = named[0] && named[1] ? wrap(`${fromLabel} ${c.g.to} ${toLabel}, change`, c.w)
       : named[0] ? wrap(`From: ${fromLabel}`, c.w) : named[1] ? wrap(`To: ${toLabel}`, c.w) : [];
     const kw = maxWidth(items.map((i) => accent(i, c)));
     const inline = kw + 2 + width(change[0]) <= c.w && !items.some((i) => i.label.includes('\n'));
     return spaced([head, items.flatMap((i, n) => (inline ? [`${padEnd(accent(i, c), kw)}  ${change[n]}`]
-      : [...wrap(accent(i, c), c.w), ...indent(facts([`${a[n]} ${c.g.arrow} ${b[n]}`, d[n]], c.w - 2))]))]);
+      : [...wrap(accent(i, c), c.w), ...indent(facts([`${a[n]} ${c.g.to} ${b[n]}`, d[n]], c.w - 2))]))]);
   },
 };
 
@@ -80,19 +83,20 @@ const bullet = {
   schema: obj({ items: list(obj({ label: str, value: pos, target: pos }, { accent: bool })) }, title),
   render: ({ items }, c) => {
     const rows = barRows(items.map((i) => ({
-      label: accent(i, c), value: `${fmt(i.value)} / ${fmt(i.target)}`,
+      label: accent(i, c), value: `${fmt(i.value)} ${c.g.of} ${fmt(i.target)}`,
       draw: (w) => {
         const max = Math.max(i.value, i.target);
         const cells = cellsIn(w, c.g.fill);
         let n = max ? filled(i.value / max, cells) : 0;
         let at = max ? Math.max(0, Math.ceil(calc((i.target / max) * cells)) - 1) : 0;
         // Rounding must not hide a miss or an overshoot.
-        if (i.value > i.target) at = Math.min(at, cells - 2);
-        if (i.value < i.target) n = Math.min(n, at - 1);
+        const against = compare(i.value, i.target);
+        if (against > 0) at = Math.min(at, cells - 2);
+        if (against < 0) n = Math.min(n, at - 1);
         return Array.from({ length: cells }, (_, k) => (k === at ? c.g.target : k < n ? c.g.fill : c.g.track)).join('');
       },
     })), c);
-    return [...rows, '', ...wrap(`${c.g.target} target`, c.w)];
+    return c.look.bars ? [...rows, '', ...wrap(`${c.g.target} target`, c.w)] : rows;
   },
 };
 
@@ -100,10 +104,10 @@ const score = {
   schema: obj({ items: list(obj({ label: str, value: pos }, { max: pos, accent: bool })) }, title),
   render: ({ items }, c) => barRows(items.map((i, n) => {
     const max = i.max ?? 5;
-    if (i.value > max) fail(`score.items[${n}].value is above its max of ${max}`);
+    if (compare(i.value, max) > 0) fail(`score.items[${n}].value is above its max of ${max}`);
     if (!max) fail(`score.items[${n}].max must be above 0`);
     return {
-      label: accent(i, c), value: `${fmt(i.value)}/${fmt(max)}`,
+      label: accent(i, c), value: c.g.of === '/' ? `${fmt(i.value)}/${fmt(max)}` : `${fmt(i.value)} ${c.g.of} ${fmt(max)}`,
       draw: (w) => {
         if (!Number.isInteger(max) || max * width(c.g.full) > w || max > 10) return bar(i.value / max, w, c.g);
         const halves = filled(i.value / max, max * 2);
@@ -121,15 +125,15 @@ const waterfall = {
     const spans = items.map((i, n) => {
       if (!n || n === items.length - 1) return [0, i.value];
       const from = run;
-      run = calc(run + i.value);
+      run = add(run, i.value);
       return [from, run];
     });
     const lo = Math.min(...spans.flat());
     const hi = Math.max(...spans.flat());
-    const gap = calc(items.at(-1).value - run);
+    const gap = subtract(items.at(-1).value, run);
     const rows = barRows(items.map((i, n) => ({
       label: i.label,
-      value: i.display ?? (n && n < items.length - 1 ? signed(i.value) : fmt(i.value)),
+      value: i.display !== undefined ? shown(i.display, i.value) : n && n < items.length - 1 ? signed(i.value) : fmt(i.value),
       draw: (w) => {
         const cells = cellsIn(w, c.g.fill);
         if (hi === lo || spans[n][0] === spans[n][1]) return c.g.track.repeat(cells);
@@ -139,7 +143,7 @@ const waterfall = {
         return c.g.track.repeat(a) + c.g.fill.repeat(b - a) + c.g.track.repeat(cells - b);
       },
     })), c);
-    return [...rows, ...(gap ? ['', ...wrap(`Steps add up to ${fmt(run)}, result differs by ${signed(gap)}`, c.w)] : [])];
+    return [...rows, ...(gap ? ['', ...wrap(c.words.gap(fmt(run), signed(gap)), c.w)] : [])];
   },
 };
 
@@ -165,12 +169,12 @@ const stack = {
     const names = [...new Set(rows.flatMap((r) => r.segments.map((s) => s.label)))];
     return spaced(rows.map((r) => {
       const values = r.segments.map((s) => s.value);
-      const total = calc(values.reduce((a, b) => a + b, 0));
+      const total = sum(values);
       const cells = cellsIn(c.w, c.g.segments[0]);
       const head = wrap(r.label, c.w);
-      const label = (s) => `${s.label} ${fmt(s.value)}${total && total !== 100 ? ` (${pct(s.value / total)})` : ''}`;
+      const label = (s) => `${s.label} ${fmt(s.value)}${total && total !== 100 ? ` (${pct(ratio(s.value, total))})` : ''}`;
       // More parts than distinct fills, or than cells: one bar per part.
-      if (names.length > c.g.segments.length || values.filter(Boolean).length > cells) {
+      if (!c.look.bars || names.length > c.g.segments.length || values.filter(Boolean).length > cells) {
         return [...head, ...barRows(r.segments.map((s) => ({
           label: s.label, value: label(s).slice(s.label.length + 1),
           draw: (w) => bar(total ? s.value / total : 0, w, c.g, false),
@@ -190,7 +194,7 @@ const stack = {
 const sparkline = {
   schema: obj({ data: list(num) }, { ...title, caption: str }),
   render: ({ data, caption }, c) =>
-    [...spark(data, c), ...wrap(range(data), c.w), ...(caption ? wrap(caption, c.w) : [])],
+    [...spark(data, c), ...wrap(range(data, c), c.w), ...(caption ? wrap(caption, c.w) : [])],
 };
 
 const plot = {
@@ -199,9 +203,15 @@ const plot = {
     height: { type: 'number', minimum: 2, maximum: 20 }, values: bool,
   }),
   render: ({ data, labels = [], caption, style = 'line', height = 5, values }, c) => {
+    const names = labels.map(String);
+    const each = () => pairs(data.map((v, i) => [names.length === data.length ? names[i] : String(i + 1), fmt(v)]), c.w, { right: c.look.charts });
+    const summary = [...wrap(range(data, c), c.w), ...(caption ? wrap(caption, c.w) : [])];
+    if (!c.look.charts) {
+      const axis = names.length && names.length !== data.length ? wrap(`X axis: ${names.join(', ')}`, c.w) : [];
+      return spaced([each(), [...axis, ...summary]]);
+    }
     const area = style === 'area';
-    const lo = Math.min(...data, ...(area ? [0] : []));
-    const hi = Math.max(...data, ...(area ? [0] : []));
+    const [lo, hi] = [least, most].map((f) => f(area ? [0, ...data] : data));
     const rows = Math.round(c.g.braille ? height : Math.max(height, 7));
     let aw = maxWidth([fmt(lo), fmt(hi)]);
     const axis = aw <= c.w / 3;
@@ -214,7 +224,6 @@ const plot = {
     const marks = new Map([[rowOf(lo), fmt(lo)], [rowOf(hi), fmt(hi)]]);
     const out = lines.map((l, i) => (axis ? `${padStart(marks.get(i) ?? '', aw)} ` : '') + l);
 
-    const names = labels.map(String);
     let line = '';
     const fits = !(loose && names.length > 1) && names.every((n, i) => {
       if (n.includes('\n')) return false;
@@ -228,9 +237,9 @@ const plot = {
     const fromTo = !fits && names.length === 2;
     if (fromTo) out.push(...wrap(`${names[0]} to ${names[1]}`, c.w));
     const listed = values || (!fits && !fromTo && names.length === data.length);
-    if (listed) out.push('', ...pairs(data.map((v, i) => [names.length === data.length ? names[i] : String(i + 1), fmt(v)]), c.w, { right: true }));
+    if (listed) out.push('', ...each());
     if (!fits && !fromTo && names.length !== data.length) out.push(...wrap(`X axis: ${names.join(', ')}`, c.w));
-    return [...out, '', ...wrap(range(data), c.w), ...(caption ? wrap(caption, c.w) : [])];
+    return [...out, '', ...summary];
   },
 };
 
@@ -238,6 +247,7 @@ const meter = {
   schema: obj({ value: unit }, { ...title, caption: str }),
   render: ({ value, caption }, c) => {
     const label = pct(value);
+    if (!c.look.bars) return [label, ...(caption ? wrap(caption, c.w) : [])];
     const w = Math.min(c.w, BAR_MAX) - 7;
     return [`${bar(value, w, c.g)}  ${label}`, ...(caption ? wrap(caption, c.w) : [])];
   },
@@ -246,6 +256,7 @@ const meter = {
 const waffle = {
   schema: obj({ value: unit }, { ...title, caption: str }),
   render: ({ value, caption }, c) => {
+    if (!c.look.charts) return [pct(value), ...(caption ? wrap(caption, c.w) : [])];
     const n = filled(value, 100);
     const all = Array.from({ length: 100 }, (_, i) => (i < n ? c.g.fill : c.g.track));
     const gw = width(c.g.fill);
@@ -258,6 +269,12 @@ const waffle = {
 const cells = {
   schema: obj({ items: list(obj({ label: str, cells: list(list(either(oneOf(0, 1), bool))) })) }, title),
   render: ({ items }, c) => spaced(items.map((i) => {
+    if (!c.look.charts) {
+      return [...wrap(i.label, c.w), ...i.cells.flatMap((r, n) => {
+        const on = r.flatMap((v, k) => (v ? [k + 1] : []));
+        return hang('  ', `Row ${n + 1}, ${r.length} cells: ${on.length ? `filled ${on.join(', ')}` : 'none filled'}`, c.w);
+      })];
+    }
     const gw = width(c.g.fill);
     const long = Math.max(...i.cells.map((r) => r.length));
     const gap = gw === 1 && long * 2 - 1 <= c.w ? ' ' : '';
@@ -282,7 +299,7 @@ const bars = {
       ...wrap(label, w),
       ...(cw > w ? values.flatMap((v) => wrap(fmt(v), w))
         : spaced(chunk(values, Math.floor((w + 1) / (cw + 1))).map((part) => [
-          ...columns(part, { lo: 0, hi, h: 4, cw, gap: 1 }, c.g),
+          ...(c.look.charts ? columns(part, { lo: 0, hi, h: 4, cw, gap: 1 }, c.g) : []),
           part.map((v) => padStart(fmt(v), cw)).join(' '),
         ]))),
     ];
@@ -299,16 +316,16 @@ const heatmap = {
   render: ({ columns: cols, rows }, c) => {
     sameLength(rows.map((r) => r.values), cols.length, (i) => `heatmap.rows[${i}].values`);
     const all = rows.flatMap((r) => r.values);
-    const max = Math.max(...all);
+    const max = most(all);
     const mark = (v) => c.g.heat[heatLevel(v, max)];
     const names = cols.map((n) => String(n).replace(/\n/g, ' '));
     const kw = maxWidth(rows.map((r) => String(r.label)));
     const cw = Math.max(width(c.g.heat[0]), maxWidth(names));
     const per = Math.floor((c.w - kw) / (cw + 1));
     // Too narrow for a grid: give the exact value next to each mark.
-    if (per < Math.min(2, cols.length) || rows.some((r) => String(r.label).includes('\n'))) {
+    if (!c.look.charts || per < Math.min(2, cols.length) || rows.some((r) => String(r.label).includes('\n'))) {
       return spaced([...rows.map((r) => [...wrap(String(r.label), c.w),
-        ...indent(pairs(r.values.map((v, i) => [names[i], `${mark(v)} ${fmt(v)}`]), c.w - 2))])]);
+        ...indent(pairs(r.values.map((v, i) => [names[i], c.look.charts ? `${mark(v)} ${fmt(v)}` : fmt(v)]), c.w - 2))])]);
     }
     const blocks = chunk(names.map((_, i) => i), per).map((part) => [
       padEnd('', kw) + part.map((i) => ` ${padStart(names[i], cw)}`).join(''),
@@ -333,12 +350,15 @@ const uptime = {
     const known = days.length - count('none');
     const per = Math.max(1, Math.min(30, cellsIn(c.w, c.g.up)));
     const name = { ok: 'up', degraded: 'slow', down: 'down', none: 'no data' };
+    const runs = [];
+    days.forEach((d, i) => { if (runs.at(-1)?.d === d) runs.at(-1).to = i + 1; else runs.push({ d, at: i + 1, to: i + 1 }); });
     return [
-      ...chunk(days, per).map((r) => r.map((d) => c.g[STATES[d]]).join('')),
+      ...(c.look.charts ? chunk(days, per).map((r) => r.map((d) => c.g[STATES[d]]).join(''))
+        : runs.flatMap((r) => wrap(`Day ${r.at === r.to ? r.at : `${r.at} to ${r.to}`}: ${name[r.d]}`, c.w))),
       ...(from !== undefined || to !== undefined ? wrap([from, to].filter((v) => v !== undefined).join(' to '), c.w) : []),
       '',
       ...(known ? wrap(`${pct(count('ok') / known)} up`, c.w) : []),
-      ...facts(Object.keys(STATES).filter(count).map((s) => `${c.g[STATES[s]]} ${name[s]} ${count(s)}`), c.w),
+      ...facts(Object.keys(STATES).filter(count).map((s) => `${c.look.charts ? `${c.g[STATES[s]]} ` : ''}${name[s]} ${count(s)}`), c.w),
     ];
   },
 };
@@ -360,7 +380,7 @@ const activity = {
     const weeks = Math.floor((times.at(-1) - start) / (7 * DAY)) + 1;
     if (weeks > 530) fail('activity.days spans more than ten years');
     const values = [...counts.values()];
-    const max = Math.max(...values);
+    const max = most(values);
     const gw = width(c.g.heat[0]);
     const per = Math.floor((c.w - 3) / (gw + 1));
     const blocks = chunk(Array.from({ length: weeks }, (_, i) => start + i * 7 * DAY), per).flatMap((part) => {
@@ -375,11 +395,10 @@ const activity = {
         }).join('')),
       ]];
     });
-    const best = times.find((t) => counts.get(t) === max);
+    const best = times.find((t) => compare(counts.get(t), max) === 0);
     return spaced([
-      ...blocks,
-      facts(heatKey(values, c.g), c.w),
-      wrap(`Total ${fmt(calc(values.reduce((a, b) => a + b, 0)))}, most ${fmt(max)} on ${day(best)}`, c.w),
+      ...(c.look.charts ? [...blocks, facts(heatKey(values, c.g), c.w)] : [pairs(times.map((t) => [day(t), fmt(counts.get(t))]), c.w)]),
+      wrap(`Total ${fmt(sum(values))}, most ${fmt(max)} on ${day(best)}`, c.w),
       caption ? wrap(caption, c.w) : [],
     ]);
   },

@@ -1,6 +1,6 @@
 // Writes examples/rendered/*.md and docs/catalog.md from the example inputs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { definitions, render, renderDocument, resolve, schema } from '../src/index.js';
+import { MAX_WIDTH, MIN_WIDTH, MODES, PRESETS, definitions, recipes, render, renderDocument, resolve, schema } from '../src/index.js';
 
 const root = new URL('../', import.meta.url);
 const json = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -17,6 +17,16 @@ for (const [name, options] of Object.entries(variants)) {
     `## ${slug}\n\n${wrap(render(slug, json(`examples/components/${slug}.json`).props, options))}`);
   save(`examples/rendered/${name}.md`, `# ${name}\n\n${parts.join('\n\n')}`);
 }
+const workout = json('examples/recipes/workout-tracker.json');
+for (const preset of Object.keys(PRESETS)) {
+  const parts = Object.keys(definitions).map((slug) =>
+    `## ${slug}\n\n${render(slug, json(`examples/components/${slug}.json`).props, { preset })}`);
+  save(`examples/rendered/preset-${preset}.md`,
+    `# ${preset} preset for WhatsApp\n\n## workout-tracker recipe\n\n${renderDocument(workout, { preset }).join('\n\n')}\n\n${parts.join('\n\n')}`);
+}
+const markers = json('examples/calendar-markers.json');
+save('examples/rendered/calendar-markers.md', `# Calendar markers\n\n${[28, 24, 12].map((width) =>
+  `## ${width} columns\n\n${renderDocument(markers, { width }).join('\n\n')}`).join('\n\n')}`);
 save('examples/rendered/demo.md', `# demo.json for WhatsApp\n\n${renderDocument(json('examples/demo.json')).join('\n\n')}`);
 
 const notes = json('catalog/adaptations.json');
@@ -47,4 +57,18 @@ ${rows.join('\n')}
 - Graph components take the props used in the published MDXCN examples. Other React props are rejected by name. \`frame\` takes \`text\` or \`child\` instead of React children.
 - Content components take structured fields instead of a Markdown \`body\`. \`callout\` and \`quote\` keep \`body\` as plain text.
 - The MDXCN Markdown grammar (\`**now**\`, \`- label: value\`) is not parsed.
-- Rows of the wrong length, unknown fields and impossible dates are errors, so nothing is dropped in silence.`);
+- Rows of the wrong length, unknown fields and impossible dates are errors, so nothing is dropped in silence.
+- \`rank.order\`, \`calendar.marker\`, \`calendar.compact\` and \`calendar.weekdays\` are additions of textcn.`);
+
+// What the Hermes plugin shows the model. The library checks every call against the same schemas.
+const pluginOptions = {
+  mode: { type: 'string', enum: Object.keys(MODES), description: 'App the text is for. Default whatsapp' },
+  preset: { type: 'string', enum: Object.keys(PRESETS), description: 'Look. minimal: no bars. dashboard: underlined titles. dense: fewest lines. uwu: emoji and cute words. accessible: words instead of marks, for screen readers' },
+  plain: { type: 'boolean', description: 'Simpler wording for the words textcn adds' },
+  width: { type: 'integer', minimum: MIN_WIDTH, maximum: MAX_WIDTH, description: 'Columns. Leave out unless lines break on the phone of the reader' },
+};
+writeFileSync(new URL('hermes/textcn/schemas.json', root), `${JSON.stringify({
+  components: Object.keys(definitions),
+  recipes: Object.fromEntries(Object.entries(recipes).map(([name, r]) => [name, { description: r.description, schema: r.schema }])),
+  options: pluginOptions,
+}, null, 2)}\n`);

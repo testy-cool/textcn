@@ -1,0 +1,234 @@
+{
+  "components": [
+    "callout",
+    "quote",
+    "steps",
+    "terminal",
+    "changelog",
+    "annotate",
+    "decision",
+    "chat",
+    "env",
+    "endpoint",
+    "keys",
+    "faq",
+    "flow",
+    "timeline",
+    "tree",
+    "board",
+    "spec",
+    "check",
+    "diff",
+    "table",
+    "sheet",
+    "compare",
+    "matrix",
+    "invoice",
+    "frame",
+    "stat",
+    "kpi",
+    "rank",
+    "funnel",
+    "slope",
+    "bullet",
+    "score",
+    "waterfall",
+    "stack",
+    "spark",
+    "plot",
+    "meter",
+    "waffle",
+    "cells",
+    "bars",
+    "heatmap",
+    "activity",
+    "uptime",
+    "gantt",
+    "calendar",
+    "timer",
+    "countdown"
+  ],
+  "recipes": {
+    "workout-tracker": {
+      "description": "Progress, totals, a calendar per month, monthly volume and milestones of a workout log. Reported sessions and distinct workout days are both kept. A difference is pointed out, not corrected.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "description": "Such as 2026-10"
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 0,
+                  "description": "Days of the month with a workout. A repeated day is counted once"
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Leave out when it is not known"
+                }
+              },
+              "required": [
+                "month",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 1,
+            "description": "Number of sessions as reported. Never adjust it to match the days"
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "target": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "accent": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "volumeUnit": {
+            "type": "string"
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "done",
+                    "now",
+                    "next"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "marker": {
+            "enum": [
+              "star",
+              "bracket",
+              "circled"
+            ]
+          },
+          "weekStartsOn": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "today": {
+            "type": "string",
+            "description": "ISO date, shown in its month when that month is given. Not shown without calendars"
+          }
+        },
+        "required": [
+          "months"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "whatsapp",
+        "telegram",
+        "discord",
+        "terminal"
+      ],
+      "description": "App the text is for. Default whatsapp"
+    },
+    "preset": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "dashboard",
+        "dense",
+        "uwu",
+        "accessible"
+      ],
+      "description": "Look. minimal: no bars. dashboard: underlined titles. dense: fewest lines. uwu: emoji and cute words. accessible: words instead of marks, for screen readers"
+    },
+    "plain": {
+      "type": "boolean",
+      "description": "Simpler wording for the words textcn adds"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 12,
+      "maximum": 200,
+      "description": "Columns. Leave out unless lines break on the phone of the reader"
+    }
+  }
+}

@@ -5,11 +5,27 @@ description: Use when a chat message for WhatsApp, Telegram, Discord or a termin
 
 # textcn
 
-Render figures with the textcn command. Never draw aligned text by hand: you will miscount emoji and long labels.
+Never draw aligned text by hand: you will miscount emoji and long labels.
+
+## With the Hermes tools
+
+Use these when you have a tool named `textcn_render`. Do not use the command line then.
+
+1. A workout log: call `textcn_workout_tracker` once. It draws progress, totals, calendars, monthly volume and milestones.
+2. Anything else: pick a component from the table below. Call `textcn_schema` with its name for its fields and an example, then `textcn_render`.
+3. Send each string in `messages` unchanged, with its fence. The tools do not send anything themselves.
+
+Pass long IDs as text or whole numbers. A result with `error` names the field to fix.
+
+## Workout data
+
+- `sessions` is the number of sessions as reported. `days` are the dates you know. Copy both. Never change one to match the other.
+- When they differ, the figure says so. Do not call it a mistake unless the reader says it is one.
+- Leave out `volume`, `progress` or `milestones` when you do not have them.
+
+## With the command line
 
 `TEXTCN` below is the folder that holds `bin/textcn.js`. If this skill is still inside the project, that is two folders up from this file.
-
-## Steps
 
 1. Pick one component from the table. One figure per message, two at most, with a sentence of plain text around it. Skip the figure when a sentence is enough.
 2. Print its working input: `node TEXTCN/bin/textcn.js example rank`. For all fields: `node TEXTCN/bin/textcn.js schema rank`.
@@ -25,6 +41,8 @@ JSON
 5. Send each string in `messages` as its own message, unchanged, with its fence. For Telegram set `parse_mode` to `MarkdownV2`.
 
 Exit status 2 means the input is wrong. The error names the field. Fix the data, do not drop the row.
+
+The workout recipe: `node TEXTCN/bin/textcn.js example workout-tracker` prints its input.
 
 ## Choose a component
 
@@ -54,10 +72,17 @@ Exit status 2 means the input is wrong. The error names the field. Fix the data,
 
 ## Options
 
+The Hermes tools take `mode`, `width`, `preset` and `plain` as fields.
+
+- `--preset`: `minimal` (no bars), `dashboard` (underlined titles), `dense` (fewest lines), `uwu` (emoji and cute words, only when asked), `accessible` (words instead of marks, for screen readers).
+- `--plain`: simpler wording for the words textcn adds.
 - `--mode`: `whatsapp` (28 columns), `telegram` (32), `discord` (40), `terminal` (72).
 - `--width 24` when the reader uses large text and lines wrap.
 - `--ascii` when columns look crooked in the reader's app.
 - `--theme playful` only when asked for emoji. Keep the quiet default otherwise.
+- `calendar`: set `compact: true` for chat. `marker` is `star`, `bracket` or `circled`.
+- `display: "12.4k"` shortens a number. The exact one is printed after it.
+- Code and JSON lines are never broken, so they can be wider than the screen. Keep them short when you can.
 - `accent: true` marks the one row to read. Use it once per figure.
 - `timer` and `countdown` are snapshots. They do not update after sending.
 

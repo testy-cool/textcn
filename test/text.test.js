@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { graphemes, width, wrap } from '../src/text.js';
-import { clean, wrapCode, wrapCodeBlock } from '../src/text.js';
+import { clean, codeLines } from '../src/text.js';
 
 test('width counts columns, not code units', () => {
   for (const [s, w] of [['abc', 3], ['東京', 4], ['한국', 4], ['ｱ', 1], ['Ａ', 2], ['é', 1], ['e\u0301', 1], ['👩‍👩‍👧‍👦', 2],
@@ -24,15 +24,12 @@ test('wrap fills lines, splits long words and loses nothing', () => {
   }
 });
 
-test('code keeps indentation and spacing', () => {
-  assert.deepEqual(wrapCode('  a  b', 10), ['  a  b']);
-  assert.deepEqual(wrapCode('    return value', 13), ['    return ', '      value']);
-  // Too long for the next line as well: cut where the line ends.
-  assert.deepEqual(wrapCode('    return value_one', 14), ['    return val', '      ue_one']);
-  assert.deepEqual(wrapCodeBlock('a\n\n  b\n', 9), ['a', '', '  b']);
+test('code lines are not changed', () => {
+  assert.deepEqual(codeLines('a\n\n    return value\n'), ['a', '', '    return value']);
 });
 
 test('clean removes terminal escapes and control characters', () => {
   assert.equal(clean('\x1b[31mred\x1b[0m\x07 \x1b]0;title\x07ok\r\nnext\tcol'), 'red ok\nnext    col');
   assert.equal(clean('\ud800'), '\ufffd');
+  assert.equal(clean('a\x00\tb', '\t'), 'a\tb');
 });

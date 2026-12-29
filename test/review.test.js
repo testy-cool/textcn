@@ -38,18 +38,10 @@ test('sparse activity has no backwards or empty blocks', () => {
   assert.match(text, /Jan 5, 2026 Mon ▄.*Mar 30, 2026 Mon █/);
 });
 
-test('wrapped terminal lines keep every space', () => {
-  for (const line of ['print("Hello     world")', 'a b  c   d    e     f      g', `x${' '.repeat(40)}y`, `${' '.repeat(9)}deep  text here`,
-    '$ echo one two three four five']) {
-    for (let w = 12; w <= 30; w++) {
-      const out = lines('terminal', { lines: [line] }, { width: w });
-      const lead = Math.min(line.match(/^ */)[0].length + (w >= 20 ? 4 : 2), Math.floor(w / 2));
-      assert.equal(out.map((l, i) => (i ? l.slice(lead) : l)).join(''), line, `${w}\n${out.join('\n')}`);
-      assert.ok(out.every((l) => width(l) <= w));
-    }
+test('terminal lines keep every space at every width', () => {
+  for (const line of ['print("Hello     world")', 'a b  c   d    e     f      g', `${' '.repeat(9)}deep  text here`, 'a\tb']) {
+    for (const width of [12, 20, 28]) assert.deepEqual(lines('terminal', { lines: [line] }, { width }), [line]);
   }
-  assert.deepEqual(lines('terminal', { lines: ['print("Hello     world")'] }, { width: 12 }),
-    ['print("Hello', '       world', '  ")']);
 });
 
 test('gantt ranges are exact', () => {
@@ -67,7 +59,7 @@ test('slope differences are exact', () => {
   assert.equal(delta(-5, 1234.5), '+1,239.5');
   assert.equal(delta(1e15, 0.1), '-999,999,999,999,999.9');
   assert.equal(delta(1.5e-7, 0), '-0.00000015');
-  assert.equal(delta(1e21, 1), '-999,999,999,999,999,999,999');
+  assert.equal(delta(10n ** 21n, 1), '-999,999,999,999,999,999,999');
   assert.equal(delta(7, 7), '0');
 });
 

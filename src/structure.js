@@ -39,9 +39,9 @@ const tree = {
   schema: { ...obj({ nodes: list({ $ref: '#/$defs/node' }) }, title), $defs: { node: treeNode } },
   render: ({ nodes }, c) => {
     const depth = depthOf(nodes) - 1;
-    const step = [3, 2, 1].find((s) => depth * s <= c.w / 2);
+    const step = c.look.charts && [3, 2, 1].find((s) => depth * s <= c.w / 2);
     const name = (n) => accent(n, c) + (n.meta ? `  ${n.meta}` : '');
-    // Deeper than half the line even at one column per level: number the outline instead.
+    // No branch lines, or deeper than half the line even at one column per level: number the outline.
     if (!step) {
       const outline = (list_, path) => list_.flatMap((n, i) => {
         const here = [...path, i + 1];
@@ -117,18 +117,19 @@ const diffRow = either(
 const diff = {
   schema: obj({ rows: list(diffRow) }, { ...title, footer: obj({ label: str, value: text }) }),
   render: ({ rows, footer }, c) => {
-    const sign = { add: '+ ', remove: '- ', keep: '  ' };
+    const sw = maxWidth([c.g.add, c.g.remove]);
+    const sign = { add: padEnd(c.g.add, sw), remove: padEnd(c.g.remove, sw), keep: ' '.repeat(sw) };
     const lines = rows.flatMap((r) => ('before' in r
-      ? [[`- ${r.before}`, ''], [`+ ${r.after}`, '']]
+      ? [[sign.remove + r.before, ''], [sign.add + r.after, '']]
       : [[sign[r.sign ?? 'keep'] + accent(r, c), String(r.value)]]));
-    const valued = lines.filter(([, v]) => v).concat(footer ? [[`  ${footer.label}`, String(footer.value)]] : []);
+    const valued = lines.filter(([, v]) => v).concat(footer ? [[sign.keep + footer.label, String(footer.value)]] : []);
     // Values share one column when every label and value fits on a line.
     const kw = maxWidth(valued.map(([k]) => k));
     const vw = maxWidth(valued.map(([, v]) => v));
     const inline = kw + 2 + vw <= c.w && !valued.some((p) => p.join('').includes('\n'));
     const draw = ([k, v]) => {
       if (inline && v) return [padEnd(k, kw + 2) + ' '.repeat(vw - width(v)) + v];
-      return [...hang(k.slice(0, 2), k.slice(2), c.w), ...(v ? wrap(v, c.w - 4).map((l) => `    ${l}`) : [])];
+      return [...hang(k.slice(0, sw), k.slice(sw), c.w), ...(v ? wrap(v, c.w - 4).map((l) => `    ${l}`) : [])];
     };
     const body = lines.flatMap(draw);
     if (!footer) return body;
@@ -208,11 +209,13 @@ const frame = {
   render: ({ text: t, child, frame: wanted = 'none' }, c) => {
     if ((t === undefined) === (child === undefined)) fail('frame needs either text or child');
     // A box takes four columns. When its child needs them, lines above and below take its place.
-    const kind = wanted === 'box' && child && c.w - 4 < MIN_WIDTH ? 'rule' : wanted;
+    let kind = !c.look.charts ? 'none' : wanted === 'box' && child && c.w - 4 < MIN_WIDTH ? 'rule' : wanted;
     const inner = kind === 'box' ? c.w - 4 : c.w;
     const lines = child ? c.child(child, inner) : wrap(t, inner);
     if (kind === 'none') return lines;
-    const w = maxWidth(lines);
+    // Code keeps its long lines, and a box around those would run off the screen.
+    if (maxWidth(lines) > inner) kind = 'rule';
+    const w = Math.min(maxWidth(lines), c.w);
     if (kind === 'rule') return [c.g.rule.repeat(w), ...lines, c.g.rule.repeat(w)];
     const [tl, tr, bl, br, h, v] = c.g.box;
     return [
