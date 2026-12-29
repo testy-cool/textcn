@@ -86,7 +86,7 @@ renderRecipe('workout-tracker', {
 }, { preset: 'dashboard' });                             // array of messages
 ```
 
-It counts distinct workout days from `days`. When that differs from `sessions`, it prints both, says that one is reported and the other counted from the dates, and does not call it an error. `examples/recipes/workout-tracker.json` is a full input with made-up data.
+It counts distinct workout days from `days`. When that differs from `sessions`, it prints both, points out the difference and does not call it an error. The totals say which number is reported and which is counted from the dates. `examples/recipes/workout-tracker.json` is a full input with made-up data.
 
 To compose your own message, put components and recipes in `blocks` and add `"combine": true`. New recipes go into `src/recipes.js`: a schema and a function that returns blocks.
 

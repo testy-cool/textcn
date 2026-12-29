@@ -15,10 +15,8 @@ Totals
 counted from dates
 52 minutes on average
 
-These differ by 4. Sessions
-are as reported, days are
-counted from the dates. This
-need not be an error.
+These differ by 4. This need
+not be an error.
 
 Workout days, marked *
 September 2026

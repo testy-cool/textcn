@@ -17,10 +17,7 @@ In total
 52  minutes on average
 
 These two numbers are 4
-apart. The sessions were
-reported. The days were
-counted from the dates. This
-may be fine.
+apart. This may be fine.
 
 Days with a workout
 September 2026

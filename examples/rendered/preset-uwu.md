@@ -15,10 +15,8 @@ Totaws
     counted fwom dates
 52  minutes on average
 
-These diffew by 4. Sessions
-awe as wepowted, days awe
-counted fwom the dates. That
-can be okay uwu
+These diffew by 4. That can
+be okay uwu
 
 Wowkout days, marked *
 September 2026

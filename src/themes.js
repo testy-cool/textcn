@@ -75,7 +75,7 @@ export const WORDS = {
     gap: (total, by) => `Steps add up to ${total}, result differs by ${by}`,
     progress: 'Progress', totals: 'Totals', days: 'Workout days', volume: 'Monthly volume', milestones: 'Milestones',
     sessions: 'sessions reported', distinct: 'distinct workout days counted from dates',
-    differ: (by) => `These differ by ${by}. Sessions are as reported, days are counted from the dates. This need not be an error.`,
+    differ: (by) => `These differ by ${by}. This need not be an error.`,
     missing: (names) => `No volume given for ${names}`,
   },
   uwu: {
@@ -83,7 +83,7 @@ export const WORDS = {
     gap: (total, by) => `Steps add up to ${total}, wesult is off by ${by}`,
     progress: 'Pwogwess', totals: 'Totaws', days: 'Wowkout days', volume: 'Monthwy vowume', milestones: 'Miwestones',
     sessions: 'sessions wepowted', distinct: 'distinct wowkout days counted fwom dates',
-    differ: (by) => `These diffew by ${by}. Sessions awe as wepowted, days awe counted fwom the dates. That can be okay uwu`,
+    differ: (by) => `These diffew by ${by}. That can be okay uwu`,
     missing: (names) => `No vowume given fow ${names}`,
   },
   plain: {
@@ -91,7 +91,7 @@ export const WORDS = {
     gap: (total, by) => `The steps add up to ${total}. The result given is different by ${by}`,
     progress: 'How far along', totals: 'In total', days: 'Days with a workout', volume: 'Amount per month', milestones: 'Big moments',
     sessions: 'sessions reported', distinct: 'different days with a workout, counted from the dates',
-    differ: (by) => `These two numbers are ${by} apart. The sessions were reported. The days were counted from the dates. This may be fine.`,
+    differ: (by) => `These two numbers are ${by} apart. This may be fine.`,
     missing: (names) => `No amount was given for ${names}`,
   },
 };

@@ -1,6 +1,6 @@
 // MDXCN graph components that draw quantities. Exact values are printed beside the marks.
 import { bool, either, list, num, obj, oneOf, pos, str, text, unit, visualOnly } from './schema.js';
-import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
+import { longestFitting, maxWidth, padEnd, padStart, width, wrap } from './text.js';
 import {
   BAR_MAX, accent, add, bar, barRows, beside, calc, cellsIn, chunk, columns, compare, difference, facts, fail, filled, fmt, hang,
   heatKey, heatLevel, indent, least, most, pairs, pct, plotGrid, range, ratio, sameLength, show, shown, signed, spaced, spark,
@@ -16,7 +16,12 @@ const stat = {
   render: ({ items }, c) => {
     const values = items.map((i) => show(i.value));
     const vw = maxWidth(values);
-    if (vw > c.w / 2) return items.flatMap((i, n) => [...wrap(values[n], c.w), ...indent(wrap(accent(i, c), c.w - 2))]);
+    const word = Math.max(...items.map((i) => longestFitting(accent(i, c), c.w)));
+    // Too narrow beside the values: labels go below them, indented unless that would split a word.
+    if (vw > c.w / 2 || word > c.w - vw - 2) {
+      const by = word > c.w - 2 ? 0 : 2;
+      return items.flatMap((i, n) => [...wrap(values[n], c.w), ...indent(wrap(accent(i, c), c.w - by), by)]);
+    }
     return items.flatMap((i, n) => wrap(accent(i, c), c.w - vw - 2)
       .map((l, k) => `${padStart(k ? '' : values[n], vw)}  ${l}`));
   },

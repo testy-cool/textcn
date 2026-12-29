@@ -82,9 +82,36 @@ test('every preset says that sessions are reported and days are counted from the
     for (const sessions of [69, 65]) {
       assert.match(draw(sessions), new RegExp(`\\b${sessions} sessions (reported|wepowted) 65 (distinct|different) .*?counted (from|fwom) (the )?dates`), name);
     }
+    // The totals said it. The note adds only the difference.
     const note = /(These (two|differ|diffew).*?)(?=Workout days|Wowkout days|Days with)/.exec(draw(69))[1];
-    assert.match(note, /\b4\b.*sessions.*(reported|wepowted).*days.*counted (from|fwom) the dates/i, name);
-    assert.doesNotMatch(note, /as given|as they were given/, name);
+    assert.match(note, /\b4\b/, name);
+    assert.doesNotMatch(note, /session|reported|wepowted|count|date|as given/i, name);
+    assert.equal(draw(69).match(/reported|wepowted/g).length, 1, name);
+    assert.equal(draw(69).match(/counted/g).length, 1, name);
     assert.doesNotMatch(draw(65), /These (two|diff)/, name);
+  }
+});
+
+test('stat never splits a word that fits on a line of its own', () => {
+  const stat = (items, w, options) => lines('stat', { items }, { width: w, ...options });
+  assert.deepEqual(stat([{ value: 65, label: 'different days' }], 12), ['65', '  different', '  days']);
+  assert.deepEqual(stat([{ value: 65, label: 'repetitions' }], 12), ['65', 'repetitions']);
+  // One long word moves every label, so that the rows look alike.
+  assert.deepEqual(stat([{ value: 65, label: 'different' }, { value: 7, label: 'runs' }], 12), ['65', '  different', '7', '  runs']);
+  assert.deepEqual(stat([{ value: 65, label: 'distinct days' }], 12), ['65  distinct', '    days']);
+  // Text that breaks between any two characters stays aligned.
+  assert.deepEqual(stat([{ value: 65, label: '東京都渋谷' }], 12), ['65  東京都渋', '    谷']);
+  const label = 'different days with a workout, counted repetitions';
+  for (let w = 12; w <= 40; w++) for (const value of [5, 65, 12345, 1234567]) for (const preset of [undefined, ...Object.keys(PRESETS)]) {
+    const words = stat([{ value, label }], w, preset && { preset }).join(' ').split(/\s+/);
+    for (const word of label.split(' ')) assert.ok(words.includes(word), `${value} at ${w} ${preset}: ${words}`);
+  }
+});
+
+test('the workout totals keep their words whole at 12 columns', () => {
+  const props = JSON.parse(readFileSync(new URL('../examples/recipes/workout-tracker.json', import.meta.url), 'utf8')).props;
+  for (const preset of Object.keys(PRESETS)) {
+    const text = renderRecipe('workout-tracker', props, { preset, width: 12 })[0].replace(/\s+/g, ' ');
+    assert.match(text, /65 (distinct|different) (workout |wowkout )?days/, preset);
   }
 });

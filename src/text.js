@@ -67,6 +67,10 @@ function pieces(word) {
   return out;
 }
 
+/** Width of the longest word among those that fit on a line of w columns. */
+export const longestFitting = (text, w) =>
+  Math.max(0, ...text.split(/\s+/).flatMap(pieces).map((p) => p.width).filter((n) => n <= w));
+
 // A number with its sign, currency and brackets.
 const NUMBER = /[([]?(?:(?<![\p{L}\d])[-+−])?[$€£]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?%?[)\]]?(?!\p{M})/gu;
 export const longestNumber = (text) => maxWidth(text.match(NUMBER) ?? []);
