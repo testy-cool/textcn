@@ -50,7 +50,7 @@
   ],
   "recipes": {
     "workout-tracker": {
-      "description": "Progress, totals, a calendar per month, monthly volume and milestones of a workout log. Reported sessions and distinct workout days are both kept. A difference is pointed out, not corrected.",
+      "description": "Progress, totals, a calendar per month, monthly volume and milestones of a workout log. Shows the reported sessions and the distinct workout days, which are counted from the dates. A difference is pointed out, not corrected.",
       "schema": {
         "type": "object",
         "properties": {

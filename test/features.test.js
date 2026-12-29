@@ -62,7 +62,7 @@ test('the calendars mark exactly the days given', () => {
 
 test('sessions and days that differ are flagged, kept and not called wrong', () => {
   const at = (sessions, options) => flat(renderRecipe('workout-tracker', { months: workout.months, sessions }, options));
-  assert.match(at(69), /69 sessions reported 65 distinct workout days These differ by 4\. Both are as given, and this need not be an error\./);
+  assert.match(at(69), /69 sessions reported 65 distinct workout days counted from dates These differ by 4\. Sessions are as reported, days are counted from the dates\. This need not be an error\./);
   assert.match(at(60), /60 sessions reported 65 distinct .* differ by 5\./);
   assert.doesNotMatch(at(65), /differ/);
   assert.doesNotMatch(flat(renderRecipe('workout-tracker', { months: workout.months })), /differ|sessions/);

@@ -33,6 +33,11 @@
         "start": 0.85,
         "end": 1,
         "complete": 0
+      },
+      {
+        "label": "review",
+        "start": 0.9,
+        "end": 1
       }
     ]
   }

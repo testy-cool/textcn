@@ -10,15 +10,17 @@ How far along
 142.5 of 150 kg deadlift
 
 In total
-69  workouts reported
+69  sessions reported
 65  different days with a
-    workout
+    workout, counted from
+    the dates
 52  minutes on average
 
 These two numbers are 4
-apart. We show both as they
-were given. This may be
-fine.
+apart. The sessions were
+reported. The days were
+counted from the dates. This
+may be fine.
 
 Days with a workout
 September 2026
@@ -773,6 +775,9 @@ docs                20% done
 
 ship                 0% done
 85% to 100%
+
+review             % unknown
+90% to 100%
 
 Now: 58%
 Scale: q1, q2, q3, q4

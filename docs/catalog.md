@@ -20,7 +20,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphFlow | `flow` | One line when it fits, otherwise one step per line | **rows**, title |
 | GraphTimeline | `timeline` | Date column with done, now and next marks | **events**, title |
 | GraphTree | `tree` | Branch lines that narrow with depth, numbered outline when very deep | **nodes**, title |
-| GraphGantt | `gantt` | Bar, percentage done and exact range per task. Takes ISO dates too | **items**, title, progress, ticks |
+| GraphGantt | `gantt` | Bar, percentage done and exact range per task. Unknown progress has its own mark. Takes ISO dates too | **items**, title, progress, ticks |
 | GraphBoard | `board` | Sections in chat, side by side from 60 columns | **columns**, title |
 | GraphStat | `stat` | Right-aligned numbers with labels | **items**, title |
 | GraphSpec | `spec` | Aligned label and value rows | **rows**, title |

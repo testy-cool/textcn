@@ -48,7 +48,7 @@ test('a long number is never cut', () => {
     assert.ok(lines(slug, props, { width: w, ...options }).some((l) => l.includes(text)), `${slug} ${w} ${options.preset}`);
   }
   const boxed = lines('frame', { frame: 'box', child: { component: 'spec', props: shown[0][1] } }, { width: 16 });
-  assert.ok(boxed.includes(`  ${id}`));
+  assert.ok(boxed.includes(String(id)));
   // Digits inside an emoji still belong to the emoji.
   const keys = '1️⃣2️⃣3️⃣'.repeat(5);
   assert.deepEqual(wrap(keys, 7).flatMap(graphemes), graphemes(keys));

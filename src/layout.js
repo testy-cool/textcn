@@ -39,6 +39,12 @@ export function pct(fraction) {
 
 export const indent = (lines, by = 2) => lines.map((l) => ' '.repeat(by) + l);
 
+/** draw(w) indented, or at the full width when a number, which is never cut, would stick out. */
+function nest(draw, w, by = 2) {
+  const lines = draw(w - by);
+  return maxWidth(lines) > w - by ? draw(w) : indent(lines, by);
+}
+
 /** Put blank lines between groups of lines. */
 export const spaced = (groups) =>
   groups.filter((g) => g.length).flatMap((g, i) => (i ? ['', ...g] : g));
@@ -62,7 +68,7 @@ export function pairs(rows, w, { right = false } = {}) {
     return rows.flatMap(([k, v]) =>
       wrap(v, room).map((l, i) => padEnd(i ? '' : k, kw + 2) + (right ? padStart(l, vw) : l)));
   }
-  return rows.flatMap(([k, v]) => [...wrap(k, w), ...(v ? indent(wrap(v, w - 2)) : [])]);
+  return rows.flatMap(([k, v]) => [...wrap(k, w), ...(v ? nest((n) => wrap(v, n), w) : [])]);
 }
 
 /** Label on the left, value on the right edge. */
@@ -110,9 +116,12 @@ export function table({ headers, sections, align, footer }, c) {
     const top = head.some(Boolean) ? [line(head), rule] : [];
     return [...top, ...body, ...(foot ? [rule, line(foot)] : [])];
   }
+  const values = (r, w) => pairs(r.slice(1).map((v, i) => [head[i + 1], v]), w);
+  // One record that needs the full width takes the indentation from all, so that they look alike.
+  const by = all.every((r) => maxWidth(values(r, c.w - 2)) <= c.w - 2) ? 2 : 0;
   const record = (r) => [
     ...wrap(head[0] ? `${head[0]}: ${r[0]}` : r[0], c.w),
-    ...(r.length > 1 ? indent(pairs(r.slice(1).map((v, i) => [head[i + 1], v]), c.w - 2)) : []),
+    ...indent(values(r, c.w - by), by),
   ];
   const out = groups.map((g) => [
     ...(g.title ? [...wrap(g.title, c.w), c.g.rule.repeat(Math.min(c.w, width(g.title)))] : []),

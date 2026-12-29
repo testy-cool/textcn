@@ -1,0 +1,90 @@
+// Long IDs in narrow records, unknown gantt progress, and where the workout numbers come from.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PRESETS, THEMES, renderLines as lines, renderRecipe, width } from '../src/index.js';
+import { ASCII } from '../src/themes.js';
+
+const ID = '123456789012';
+const at12 = (slug, props, options) => lines(slug, props, { width: 12, ...options });
+
+test('a stacked table drops its indentation when an ID needs the whole line', () => {
+  assert.deepEqual(at12('table', { headers: ['Type', 'Order'], rows: [['A', ID]] }), ['Type: A', 'Order', ID]);
+  // Every record of the table gets the same layout.
+  assert.deepEqual(at12('table', { headers: ['Type', 'Order'], rows: [['A', ID], ['B', '7']] }),
+    ['Type: A', 'Order', ID, '', 'Type: B', 'Order  7']);
+  const wide = { headers: ['Type', 'Order', 'Qty'], rows: [['A', ID, 3]] };
+  for (const [slug, props] of [['table', wide], ['table', { ...wide, footer: ['Sum', ID, 3] }],
+    ['sheet', { headers: wide.headers, sections: [{ title: 'May', rows: wide.rows }] }],
+    ['compare', { columns: ['Order', 'Qty'], rows: [{ label: 'A', values: [ID, 3] }] }]]) {
+    for (const preset of [undefined, ...Object.keys(PRESETS)]) {
+      const out = at12(slug, props, preset && { preset });
+      assert.ok(out.includes(ID), `${slug} ${preset}\n${out.join('\n')}`);
+      assert.ok(out.every((l) => width(l) <= 12), `${slug} ${preset}\n${out.join('\n')}`);
+    }
+  }
+});
+
+test('a spec drops the indentation of a value that needs the whole line', () => {
+  assert.deepEqual(at12('spec', { rows: [{ label: 'Order', value: ID }] }), ['Order', ID]);
+  assert.deepEqual(at12('spec', { rows: [{ label: 'Order', value: ID, note: 'paid by card' }, { label: 'Customer', value: 'Ann' }] }),
+    ['Order', ID, 'paid by card', 'Customer', '  Ann']);
+});
+
+test('indentation stays where the values fit', () => {
+  assert.deepEqual(at12('spec', { rows: [{ label: 'Order', value: '1234567890' }] }), ['Order', '  1234567890']);
+  assert.deepEqual(at12('table', { headers: ['Type', 'Order'], rows: [['A', '12345678']] }), ['Type: A', '  Order', '    12345678']);
+});
+
+const task = (label, complete) => ({ label, start: 0, end: 0.5, ...(complete === undefined ? {} : { complete }) });
+const looks = [...Object.keys(THEMES).map((theme) => [{ theme }, THEMES[theme]]), [{ charset: 'ascii' }, ASCII],
+  ...['dashboard', 'dense', 'uwu'].map((preset) => [{ preset }, PRESETS[preset].g])];
+
+test('a gantt task without progress looks different from one at 0%', () => {
+  for (const [options, g] of looks) for (const w of [12, 28, 72]) {
+    const bar = (complete) => lines('gantt', { items: [task('a', complete)] }, { ...options, width: w })
+      .find((l) => [g.fill, g.left, g.planned].some((mark) => l.startsWith(mark)));
+    const [unknown, zero] = [bar(undefined), bar(0)];
+    assert.ok(unknown.includes(g.planned) && !unknown.includes(g.left) && !unknown.includes(g.fill), `${JSON.stringify(options)} ${w}: ${unknown}`);
+    assert.ok(zero.includes(g.left) && !zero.includes(g.planned), `${JSON.stringify(options)} ${w}: ${zero}`);
+    assert.equal(new Set([g.fill, g.left, g.track, g.planned]).size, 4);
+  }
+});
+
+test('the gantt legend names exactly the marks that are drawn', () => {
+  for (const [options, g] of looks) {
+    const key = (...done) => lines('gantt', { items: done.map((d, i) => task(`t${i}`, d)) }, { width: 72, ...options }).at(-1);
+    const [done, left, planned] = [`${g.fill} done`, `${g.left} left`, `${g.planned} scheduled, % unknown`];
+    assert.equal(key(undefined), planned);
+    assert.equal(key(0), left);
+    assert.equal(key(1), done);
+    assert.equal(key(0.5), `${done}  ${left}`);
+    assert.equal(key(1, undefined), `${done}  ${planned}`);
+    assert.equal(key(0.5, undefined), `${done}  ${left}  ${planned}`);
+  }
+});
+
+test('without bars the gantt says in words that progress is unknown', () => {
+  for (const preset of ['minimal', 'accessible']) {
+    const out = lines('gantt', { items: [task('plan'), task('build', 0)] }, { preset }).join('\n');
+    assert.match(out, /^plan +% unknown\n/);
+    assert.match(out, /\nbuild +0% done\n/);
+  }
+});
+
+test('every preset says that sessions are reported and days are counted from the dates', () => {
+  const { months } = JSON.parse(readFileSync(new URL('../examples/recipes/workout-tracker.json', import.meta.url), 'utf8')).props;
+  for (const preset of [undefined, ...Object.keys(PRESETS)]) for (const plain of [false, true]) {
+    const draw = (sessions) => renderRecipe('workout-tracker', { months, sessions }, { ...(preset ? { preset } : {}), plain })
+      .join(' ').replace(/\s+/g, ' ');
+    const name = `${preset} plain ${plain}`;
+    // The totals explain themselves also when the numbers agree and no note follows.
+    for (const sessions of [69, 65]) {
+      assert.match(draw(sessions), new RegExp(`\\b${sessions} sessions (reported|wepowted) 65 (distinct|different) .*?counted (from|fwom) (the )?dates`), name);
+    }
+    const note = /(These (two|differ|diffew).*?)(?=Workout days|Wowkout days|Days with)/.exec(draw(69))[1];
+    assert.match(note, /\b4\b.*sessions.*(reported|wepowted).*days.*counted (from|fwom) the dates/i, name);
+    assert.doesNotMatch(note, /as given|as they were given/, name);
+    assert.doesNotMatch(draw(65), /These (two|diff)/, name);
+  }
+});

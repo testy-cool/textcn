@@ -20,6 +20,7 @@ Pass long IDs as text or whole numbers. A result with `error` names the field to
 ## Workout data
 
 - `sessions` is the number of sessions as reported. `days` are the dates you know. Copy both. Never change one to match the other.
+- The distinct days are counted from `days`. The figure says which number is reported and which is counted.
 - When they differ, the figure says so. Do not call it a mistake unless the reader says it is one.
 - Leave out `volume`, `progress` or `milestones` when you do not have them.
 
@@ -81,6 +82,7 @@ The Hermes tools take `mode`, `width`, `preset` and `plain` as fields.
 - `--ascii` when columns look crooked in the reader's app.
 - `--theme playful` only when asked for emoji. Keep the quiet default otherwise.
 - `calendar`: set `compact: true` for chat. `marker` is `star`, `bracket` or `circled`.
+- `gantt`: leave out `complete` when you do not know it. Never send 0 for unknown.
 - `display: "12.4k"` shortens a number. The exact one is printed after it.
 - Code and JSON lines are never broken, so they can be wider than the screen. Keep them short when you can.
 - `accent: true` marks the one row to read. Use it once per figure.

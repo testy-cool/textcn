@@ -1,0 +1,6 @@
+{
+  "blocks": [
+    { "component": "table", "props": { "headers": ["Type", "Order"], "rows": [["A", "123456789012"], ["B", "7"]] } },
+    { "component": "spec", "props": { "rows": [{ "label": "Order", "value": "123456789012" }, { "label": "Customer", "value": "Ann" }] } }
+  ]
+}

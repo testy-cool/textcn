@@ -27,6 +27,7 @@ for (const preset of Object.keys(PRESETS)) {
 const markers = json('examples/calendar-markers.json');
 save('examples/rendered/calendar-markers.md', `# Calendar markers\n\n${[28, 24, 12].map((width) =>
   `## ${width} columns\n\n${renderDocument(markers, { width }).join('\n\n')}`).join('\n\n')}`);
+save('examples/rendered/narrow-ids.md', `# Long IDs at 12 columns\n\n${renderDocument(json('examples/narrow-ids.json'), { width: 12 }).join('\n\n')}`);
 save('examples/rendered/demo.md', `# demo.json for WhatsApp\n\n${renderDocument(json('examples/demo.json')).join('\n\n')}`);
 
 const notes = json('catalog/adaptations.json');

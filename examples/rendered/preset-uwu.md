@@ -12,11 +12,13 @@ Pwogwess
 Totaws
 69  sessions wepowted
 65  distinct wowkout days
+    counted fwom dates
 52  minutes on average
 
-These diffew by 4. Both stay
-as given, and that can be
-okay uwu
+These diffew by 4. Sessions
+awe as wepowted, days awe
+counted fwom the dates. That
+can be okay uwu
 
 Wowkout days, marked *
 September 2026
@@ -744,7 +746,12 @@ ship                 0% done
 🤍🤍🤍🤍🤍🤍🤍🤍🤍🤍🤍💛💛
 85% to 100%
 
+review
+🤍🤍🤍🤍🤍🤍🤍🤍🤍🤍🤍🤍💙
+90% to 100%
+
 💗 done  💛 left
+💙 scheduled, % unknown
 Now: 58%
 Scale: q1, q2, q3, q4
 ```

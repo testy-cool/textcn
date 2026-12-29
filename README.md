@@ -86,7 +86,7 @@ renderRecipe('workout-tracker', {
 }, { preset: 'dashboard' });                             // array of messages
 ```
 
-It counts distinct workout days from `days`. When that differs from `sessions`, it prints both, points out the difference and does not call it an error. `examples/recipes/workout-tracker.json` is a full input with made-up data.
+It counts distinct workout days from `days`. When that differs from `sessions`, it prints both, says that one is reported and the other counted from the dates, and does not call it an error. `examples/recipes/workout-tracker.json` is a full input with made-up data.
 
 To compose your own message, put components and recipes in `blocks` and add `"combine": true`. New recipes go into `src/recipes.js`: a schema and a function that returns blocks.
 
@@ -116,7 +116,8 @@ Hermes reads the JSON before the plugin sees it. Whole numbers arrive exactly. A
 
 - No line of prose or chart is wider than the chosen width, and no emoji or accented letter is cut in half.
 - Code and JSON are the exception: `terminal`, `annotate` and the payloads of `endpoint` keep every line whole, even when it is wider. What the reader copies still runs or parses. A line longer than a whole message is an error. A `frame` puts lines above and below code instead of a box, so no border is copied with it.
-- A number is never cut, so a long ID can be wider than a very narrow message.
+- A number is never cut. In records and label and value rows, a long ID drops its indentation to fit. An ID that is wider than the message itself still sticks out.
+- `gantt` draws a task without `complete` in its own mark, "scheduled, % unknown". It never looks like 0%.
 - Numbers keep every digit. JSON input with more digits than JavaScript can hold is read exactly, and sums are decimal. In the library, a whole number above 9,007,199,254,740,991 is refused because JavaScript may already have rounded it. Pass a string, a BigInt or the result of `parseJson`.
 - A `display` text such as `12.4k` is followed by the exact value: `12.4k (12,437)`.
 - Text wraps. It is never shortened with an ellipsis.

@@ -51,22 +51,29 @@ const gantt = {
     const at = (v, cells) => (hi === lo ? 0 : Math.round(((v - lo) / (hi - lo)) * cells));
     const w = Math.min(c.w, BAR_MAX);
     const cells = cellsIn(w, c.g.fill);
+    const used = new Set();
     const bodies = rows.map((r) => {
       let [a, b] = [at(r.a, cells), at(r.b, cells)];
       // A partly done task needs a done cell and a left cell, however short it is.
       const least = r.complete > 0 && r.complete < 1 ? 2 : 1;
       while (b - a < least) { if (b < cells) b++; else a--; }
-      const n = filled(r.complete ?? 0, b - a);
+      const known = r.complete !== undefined;
+      const n = known ? filled(r.complete, b - a) : 0;
+      const rest = known ? c.g.left : c.g.planned;
+      if (n) used.add('done');
+      if (n < b - a) used.add(known ? 'left' : 'planned');
       return [
-        ...(r.complete === undefined ? wrap(r.label, w) : ends(r.label, `${pct(r.complete)} done`, w)),
-        ...(c.look.bars ? [c.g.track.repeat(a) + c.g.fill.repeat(n) + c.g.left.repeat(b - a - n) + c.g.track.repeat(cells - b)] : []),
+        // A bar shows by its own mark that the progress is unknown. Without bars, words say it.
+        ...(known ? ends(r.label, `${pct(r.complete)} done`, w) : c.look.bars ? wrap(r.label, w) : ends(r.label, '% unknown', w)),
+        ...(c.look.bars ? [c.g.track.repeat(a) + c.g.fill.repeat(n) + rest.repeat(b - a - n) + c.g.track.repeat(cells - b)] : []),
         ...wrap(compare(r.a, r.b) === 0 ? say(r.a) : `${say(r.a)} to ${say(r.b)}`, w),
       ];
     });
+    const key = [['done', `${c.g.fill} done`], ['left', `${c.g.left} left`], ['planned', `${c.g.planned} scheduled, % unknown`]];
     return spaced([
       ...bodies,
       [
-        ...(c.look.bars ? facts([`${c.g.fill} done`, `${c.g.left} left`], c.w) : []),
+        ...(c.look.bars ? facts(key.filter(([k]) => used.has(k)).map(([, text]) => text), c.w) : []),
         ...(now === null ? [] : wrap(`Now: ${say(now)}`, c.w)),
         ...(ticks ? wrap(`Scale: ${ticks.join(', ')}`, c.w) : []),
       ],

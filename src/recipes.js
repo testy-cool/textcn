@@ -8,7 +8,7 @@ const note = (body, title) => ({ component: 'frame', props: { text: body, ...(ti
 
 const workout = {
   description: 'Progress, totals, a calendar per month, monthly volume and milestones of a workout log. '
-    + 'Reported sessions and distinct workout days are both kept. A difference is pointed out, not corrected.',
+    + 'Shows the reported sessions and the distinct workout days, which are counted from the dates. A difference is pointed out, not corrected.',
   schema: obj({
     months: list(obj({
       month: { ...str, description: 'Such as 2026-10' },

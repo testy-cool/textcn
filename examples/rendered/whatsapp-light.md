@@ -660,7 +660,12 @@ ship                 0% done
 ························╌╌╌╌
 85% to 100%
 
+review
+·························░░░
+90% to 100%
+
 ━ done  ╌ left
+░ scheduled, % unknown
 Now: 58%
 Scale: q1, q2, q3, q4
 ```

@@ -14,7 +14,7 @@
   "flow": "One line when it fits, otherwise one step per line",
   "timeline": "Date column with done, now and next marks",
   "tree": "Branch lines that narrow with depth, numbered outline when very deep",
-  "gantt": "Bar, percentage done and exact range per task. Takes ISO dates too",
+  "gantt": "Bar, percentage done and exact range per task. Unknown progress has its own mark. Takes ISO dates too",
   "board": "Sections in chat, side by side from 60 columns",
   "stat": "Right-aligned numbers with labels",
   "spec": "Aligned label and value rows",

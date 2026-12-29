@@ -1,6 +1,6 @@
 // Glyph sets. Every glyph carries meaning: a state, a quantity or a direction.
 const quiet = {
-  fill: '█', track: '·', left: '░', target: '│',
+  fill: '█', track: '·', left: '░', planned: '═', target: '│',
   done: '✓', now: '▸', next: '○', item: '•', mark: '◂',
   chosen: '✓', rejected: '×', option: '○',
   checked: '[x]', unchecked: '[ ]', yes: 'yes', no: 'no',
@@ -17,10 +17,10 @@ const quiet = {
 
 export const THEMES = {
   quiet,
-  light: { ...quiet, fill: '━', left: '╌' },
+  light: { ...quiet, fill: '━', left: '╌', planned: '░' },
   playful: {
     ...quiet,
-    fill: '🟩', track: '⬜', left: '🟨', target: '🎯',
+    fill: '🟩', track: '⬜', left: '🟨', planned: '🟦', target: '🎯',
     done: '✅', now: '👉', next: '⏳', item: '🔹', mark: '👈',
     chosen: '✅', rejected: '❌', option: '🤔',
     checked: '✅', unchecked: '⬜', yes: '✅', no: '❌',
@@ -32,7 +32,7 @@ export const THEMES = {
 };
 
 export const ASCII = {
-  fill: '#', track: '.', left: '=', target: '|',
+  fill: '#', track: '.', left: '=', planned: '-', target: '|',
   done: 'x', now: '>', next: 'o', item: '-', mark: '<',
   chosen: '+', rejected: 'x', option: 'o',
   checked: '[x]', unchecked: '[ ]', yes: 'yes', no: 'no',
@@ -49,7 +49,7 @@ export const ASCII = {
 
 const uwu = {
   ...THEMES.playful,
-  fill: '💗', track: '🤍', left: '💛', target: '🎀',
+  fill: '💗', track: '🤍', left: '💛', planned: '💙', target: '🎀',
   done: '💖', now: '🐾', next: '🌙', item: '🌸', mark: '✨',
   chosen: '💖', rejected: '💔', option: '💭',
   checked: '💖', unchecked: '🤍', yes: '💖', no: '💔',
@@ -74,24 +74,24 @@ export const WORDS = {
     low: 'Low', high: 'high', last: 'last', order: 'In order', today: 'today', marked: 'marked',
     gap: (total, by) => `Steps add up to ${total}, result differs by ${by}`,
     progress: 'Progress', totals: 'Totals', days: 'Workout days', volume: 'Monthly volume', milestones: 'Milestones',
-    sessions: 'sessions reported', distinct: 'distinct workout days',
-    differ: (by) => `These differ by ${by}. Both are as given, and this need not be an error.`,
+    sessions: 'sessions reported', distinct: 'distinct workout days counted from dates',
+    differ: (by) => `These differ by ${by}. Sessions are as reported, days are counted from the dates. This need not be an error.`,
     missing: (names) => `No volume given for ${names}`,
   },
   uwu: {
     low: 'Smol', high: 'big', last: 'now', order: 'In owdew', today: 'today', marked: 'marked',
     gap: (total, by) => `Steps add up to ${total}, wesult is off by ${by}`,
     progress: 'Pwogwess', totals: 'Totaws', days: 'Wowkout days', volume: 'Monthwy vowume', milestones: 'Miwestones',
-    sessions: 'sessions wepowted', distinct: 'distinct wowkout days',
-    differ: (by) => `These diffew by ${by}. Both stay as given, and that can be okay uwu`,
+    sessions: 'sessions wepowted', distinct: 'distinct wowkout days counted fwom dates',
+    differ: (by) => `These diffew by ${by}. Sessions awe as wepowted, days awe counted fwom the dates. That can be okay uwu`,
     missing: (names) => `No vowume given fow ${names}`,
   },
   plain: {
     low: 'Lowest', high: 'highest', last: 'latest', order: 'From first to last', today: 'today', marked: 'marked',
     gap: (total, by) => `The steps add up to ${total}. The result given is different by ${by}`,
     progress: 'How far along', totals: 'In total', days: 'Days with a workout', volume: 'Amount per month', milestones: 'Big moments',
-    sessions: 'workouts reported', distinct: 'different days with a workout',
-    differ: (by) => `These two numbers are ${by} apart. We show both as they were given. This may be fine.`,
+    sessions: 'sessions reported', distinct: 'different days with a workout, counted from the dates',
+    differ: (by) => `These two numbers are ${by} apart. The sessions were reported. The days were counted from the dates. This may be fine.`,
     missing: (names) => `No amount was given for ${names}`,
   },
 };

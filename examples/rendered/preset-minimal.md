@@ -12,11 +12,13 @@ Progress
 Totals
 69  sessions reported
 65  distinct workout days
+    counted from dates
 52  minutes on average
 
-These differ by 4. Both are
-as given, and this need not
-be an error.
+These differ by 4. Sessions
+are as reported, days are
+counted from the dates. This
+need not be an error.
 
 Workout days, marked *
 September 2026
@@ -710,6 +712,9 @@ docs                20% done
 
 ship                 0% done
 85% to 100%
+
+review             % unknown
+90% to 100%
 
 Now: 58%
 Scale: q1, q2, q3, q4
