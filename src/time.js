@@ -81,15 +81,15 @@ export const markerFor = (marker, c) => (c.w < 28 || (marker === 'circled' && c.
 export const markerKey = (marker, c) => ({ star: '*', bracket: '[ ]', circled: c.g.ring })[markerFor(marker, c)];
 const circled = (d) => String.fromCodePoint(d <= 20 ? 0x245f + d : 0x323c + d);
 
-/** Marks that share a label and an accent, as [mark, days]. */
+/** Marks by label, as [label, Map of day to accent]. */
 function grouped(marks) {
   const groups = new Map();
   for (const m of marks) {
-    const key = JSON.stringify([m.label, Boolean(m.accent)]);
-    if (!groups.has(key)) groups.set(key, [m, new Set()]);
-    groups.get(key)[1].add(m.day);
+    if (!groups.has(m.label)) groups.set(m.label, new Map());
+    const days = groups.get(m.label);
+    days.set(m.day, Boolean(m.accent || days.get(m.day)));
   }
-  return [...groups.values()].map(([m, days]) => [m, [...days]]);
+  return [...groups];
 }
 
 const calendar = {
@@ -112,14 +112,18 @@ const calendar = {
     const style = markerFor(marker, c);
     const sorted = [...marks].sort((a, b) => a.day - b.day);
     const groups = grouped(sorted);
-    const date = (m, days) => days.join(', ') + (m.accent ? ` ${c.g.mark}` : '');
+    const dates = (days) => [...days].map(([d, accented]) => d + (accented ? ` ${c.g.mark}` : '')).join(', ');
+    const accented = (days) => [...days].filter(([, a]) => a);
     let days;
-    if (!c.look.charts) days = groups.map(([m, d]) => [m.label ?? c.words.marked, date(m, d)]);
-    else if (!compact) days = sorted.map((m) => [date(m, [m.day]), m.label ?? c.words.marked]);
+    if (!c.look.charts) days = groups.map(([label, d]) => [label ?? c.words.marked, dates(d)]);
+    else if (!compact) days = sorted.map((m) => [dates([[m.day, m.accent]]), m.label ?? c.words.marked]);
     // The grid already shows which days are marked. Only what it cannot show is written out.
-    else if (groups.length === 1 && groups[0][1].length > 1 && !groups[0][0].accent) {
-      days = groups[0][0].label === undefined ? [] : [[markerKey(marker, c), groups[0][0].label]];
-    } else days = groups.filter(([m]) => m.label !== undefined || m.accent).map(([m, d]) => [date(m, d), m.label ?? '']);
+    else if (groups.length === 1 && groups[0][0] !== undefined && groups[0][1].size > 1) {
+      const [[label, d]] = groups;
+      days = [[markerKey(marker, c), label], ...(accented(d).length ? [[dates(accented(d)), '']] : [])];
+    } else {
+      days = groups.map(([label, d]) => (label === undefined ? [dates(accented(d)), ''] : [dates(d), label])).filter(([d]) => d);
+    }
     if (today !== undefined) days.unshift(c.look.charts ? [String(today), c.words.today] : [c.words.today, String(today)]);
     const notes = days.length ? pairs(days, c.w) : [];
     if (!c.look.charts) return [...head, ...notes];

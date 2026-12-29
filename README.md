@@ -94,7 +94,7 @@ To compose your own message, put components and recipes in `blocks` and add `"co
 
 `marker` is `star` (`12*`), `bracket` (`[12]`) or `circled` (`⑫`). Below 28 columns, all three become a star. ASCII mode turns circles into stars.
 
-`"compact": true` leaves out the list of marked dates that the grid already shows. Labels stay: one label shared by all days is printed once, and different labels are listed with their dates.
+`"compact": true` leaves out the list of marked dates that the grid already shows. Labels stay: one label shared by all days is printed once, and different labels are listed with their dates. Accented days are always listed.
 
 ## Hermes plugin
 

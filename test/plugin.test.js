@@ -93,7 +93,7 @@ test('bad calls return an error and reach no file or command', () => {
 
 test('calls that break the advertised schema are refused', () => {
   const calls = [];
-  for (const field of ['mode', 'preset', 'plain', 'width']) for (const value of [null, [], 'nope']) {
+  for (const field of ['mode', 'preset', 'plain', 'width']) for (const value of [null, [], 'nope', ['terminal'], ['uwu'], [28], [true]]) {
     calls.push(['textcn_render', { blocks: [rank], [field]: value }], ['textcn_workout_tracker', { ...workout, [field]: value }]);
   }
   for (const field of Object.keys(recipes['workout-tracker'].schema.properties)) calls.push(['textcn_workout_tracker', { ...workout, [field]: null }]);

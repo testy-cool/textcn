@@ -89,7 +89,8 @@ function splitLong(word, w) {
   let used = 0;
   for (const g of atoms(word)) {
     const gw = width(g);
-    if (used + gw > w && cur.length) {
+    // A long piece can need a second cut, when it does not fit after what the first one carried over.
+    while (used + gw > w && cur.length) {
       let cut = cur.length;
       for (let i = cur.length; i > cur.length / 2; i--) {
         if (/[/\-_.?&=:,]/.test(cur[i - 1])) { cut = i; break; }

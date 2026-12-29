@@ -31,7 +31,8 @@ export const MAX_WIDTH = 200;
 
 /** Accepts rank, graph-rank, graph_rank and GraphRank. */
 export function resolve(name) {
-  const slug = String(name).replace(/^graph(?=[-_A-Z])[-_]?/i, '').toLowerCase();
+  if (typeof name !== 'string') fail('The component name must be a string');
+  const slug = name.replace(/^graph(?=[-_A-Z])[-_]?/i, '').toLowerCase();
   if (!Object.hasOwn(definitions, slug)) {
     fail(`Unknown component "${name}". Known: ${Object.keys(definitions).join(', ')}`);
   }
@@ -57,7 +58,7 @@ function deepClean(v, path, tab) {
   return v;
 }
 
-const pick = (table, name, what) => (Object.hasOwn(table, name) ? table[name]
+const pick = (table, name, what) => (typeof name !== 'string' ? fail(`${what} must be a string`) : Object.hasOwn(table, name) ? table[name]
   : fail(`Unknown ${what} "${name}". Known: ${Object.keys(table).join(', ')}`));
 
 const OPTIONS = ['mode', 'width', 'theme', 'charset', 'now', 'preset', 'plain'];

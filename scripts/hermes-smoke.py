@@ -47,6 +47,8 @@ try:
     assert "must be a number" in refused["error"], refused
     for name, text in (
         ("textcn_render", '{"mode":null,"blocks":[{"component":"meter","props":{"value":0.5}}]}'),
+        ("textcn_render", '{"mode":["terminal"],"blocks":[{"component":"meter","props":{"value":0.5}}]}'),
+        ("textcn_render", '{"preset":["uwu"],"blocks":[{"component":"meter","props":{"value":0.5}}]}'),
         ("textcn_schema", '{"component":"rank","preset":"uwu"}'),
     ):
         assert "error" in call(name, text), text

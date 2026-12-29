@@ -1,7 +1,7 @@
 // Recipes: one input that becomes several components in one message. compose(props, c) returns blocks
 // of { component, props }. c is the drawing context, so a recipe can fit the width and the preset.
 import { bool, list, num, obj, oneOf, pos, str, text, whole } from './schema.js';
-import { compare, fail, facts, fmt, ratio, show, subtract } from './layout.js';
+import { accent, compare, fail, facts, fmt, ratio, show, subtract } from './layout.js';
 import { MONTHS, markerKey, parseDate } from './time.js';
 
 const note = (body, title) => ({ component: 'frame', props: { text: body, ...(title ? { title } : {}) } });
@@ -57,7 +57,7 @@ const workout = {
       ...stats,
     ];
     blocks.push(c.look.dense
-      ? note(facts(totals.map((s) => `${show(s.value)} ${s.label}`), c.w).join('\n'), w.totals)
+      ? note(facts(totals.map((s) => `${show(s.value)} ${accent(s, c)}`), c.w).join('\n'), w.totals)
       : { component: 'stat', props: { title: w.totals, items: totals } });
     if (sessions !== undefined && sessions !== distinct) {
       const [more, less] = compare(sessions, distinct) > 0 ? [sessions, distinct] : [distinct, sessions];
