@@ -56,5 +56,9 @@
   "branches": "Commits and merges, newest first, like git log --graph",
   "track": "Stops on a line: passed, here and ahead",
   "qr": "A code to scan with a phone, with the link under it",
-  "panels": "Any components in boxes, side by side in a wide message and below each other in a narrow one"
+  "panels": "Any components in boxes, side by side in a wide message and below each other in a narrow one",
+  "flame": "What a total is made of, nested parts under their whole",
+  "day": "Appointments as long as they last, with the free time between them",
+  "overlap": "How many things belong to which combination of groups",
+  "ridge": "The shape of many measurements, one row per group"
 }

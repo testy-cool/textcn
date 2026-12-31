@@ -17,7 +17,7 @@ test('render reads JSON from stdin', () => {
 
 test('list, schema and example work together', () => {
   const names = run(['list']).stdout.trim().split('\n');
-  assert.equal(names.length, 58);
+  assert.equal(names.length, 62);
   for (const n of ['tree', 'frame', 'GraphGantt']) {
     assert.equal(JSON.parse(run(['schema', n]).stdout).title, resolve(n));
     assert.equal(run(['render'], JSON.parse(run(['example', n]).stdout)).status, 0);

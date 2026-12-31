@@ -53,6 +53,12 @@ test('blocks work out their own numbers', () => {
   assert.match(draw('machine', example('machine')).join('\n'), /60\.6%[^]*12\.6 GB free/);
   assert.match(draw('stock', example('stock')).join('\n'), /\+5 \(\+4\.4%\)/);
   assert.match(draw('today', example('today')).join('\n'), /TO DO, 2 LEFT/);
+  assert.match(draw('agents', example('agents')).join('\n'), /╔═ NEEDS YOU \(1\) ═+╗[^]*║ ▸ Sign out old sessions\? {2}yes \/ no +║\n╚═+╝/);
+  assert.equal(draw('agents', example('agents')).filter((l) => l.includes('Sign out')).length, 1);
+  assert.match(draw('overnight', example('overnight')).join('\n'), /Search {4}■{11}·{21} done[^]*COST, \$13 IN ALL/);
+  assert.match(draw('crawl', example('crawl')).join('\n'), /45,690 of 50,000[^]*Timeout +■·+ +510/);
+  assert.match(draw('budget', example('budget')).join('\n'), /Eating out {2}140 EUR too much[^]*1,550 EUR/);
+  assert.throws(() => draw('overnight', { from: '23:00', to: '07:00', runs: [{ label: 'a', start: '06:00', end: '08:00', state: 'done' }] }), /runs\[0\] must lie between 23:00 and 07:00/);
   assert.throws(() => draw('benchmark', { total: 5, tools: [{ label: 'a', passed: 6 }] }), /tools\[0\]\.passed is above the total of 5/);
   assert.throws(() => draw('machine', { cpu: [1], memory: { used: 9, total: 8 } }), /used is above the total/);
 });
@@ -61,7 +67,8 @@ test('blocks need only their main data', () => {
   const small = {
     agents: { agents: [{ name: 'a', task: 'b', state: 'idle' }] }, 'pull-request': { title: 't', number: 1, branch: 'b' }, status: { services: [{ label: 's', days: 'none' }] },
     benchmark: { total: 1, tools: [{ label: 'a', passed: 0 }] }, stock: { title: 'S', candles: [{ open: 1, high: 1, low: 1, close: 1 }] }, today: { note: 'rest' },
-    release: { version: 2 }, machine: { cpu: [0], memory: { used: 0, total: 1 } },
+    overnight: { from: '22:00', to: '6:00', runs: [{ label: 'a', start: '23:59', end: '0:01', state: 'done' }] }, crawl: { ok: 1, failed: [{ label: 'x', value: 0 }] },
+    budget: { income: 0, categories: [{ label: 'a', spent: 1, cap: 0 }] }, trip: { stay: [{ label: 'a', value: 1 }] }, release: { version: 2 }, machine: { cpu: [0], memory: { used: 0, total: 1 } },
   };
   for (const [name, props] of Object.entries(small)) for (const mode of Object.keys(MODES)) assert.ok(renderRecipe(name, props, { mode })[0].length > 3, name);
 });

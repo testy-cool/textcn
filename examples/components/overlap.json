@@ -1,0 +1,48 @@
+{
+  "component": "overlap",
+  "props": {
+    "title": "WHICH TOOL READS WHICH PAGE",
+    "sets": [
+      "Tool A",
+      "Tool B",
+      "Tool C"
+    ],
+    "rows": [
+      {
+        "in": [
+          "Tool A",
+          "Tool B",
+          "Tool C"
+        ],
+        "value": 52,
+        "label": "all three"
+      },
+      {
+        "in": [
+          "Tool A",
+          "Tool B"
+        ],
+        "value": 41
+      },
+      {
+        "in": [
+          "Tool A"
+        ],
+        "value": 38,
+        "label": "only Tool A"
+      },
+      {
+        "in": [
+          "Tool B",
+          "Tool C"
+        ],
+        "value": 6
+      },
+      {
+        "in": [],
+        "value": 13,
+        "label": "none of them"
+      }
+    ]
+  }
+}

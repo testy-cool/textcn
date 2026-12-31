@@ -79,7 +79,7 @@ test('default output is quiet: no emoji, no frame', () => {
   for (const slug of slugs) {
     const lines = renderLines(slug, fixtures[slug]).join('\n');
     assert.doesNotMatch(lines, /\p{Emoji_Presentation}|\ufe0f/u, slug);
-    if (!['frame', 'treemap'].includes(slug)) assert.doesNotMatch(lines, /[┌┐┘╔╗]/, slug);
+    if (!['frame', 'treemap', 'day'].includes(slug)) assert.doesNotMatch(lines, /[┌┐┘╔╗]/, slug);
   }
   for (const glyph of Object.values(THEMES.quiet).flat()) {
     if (typeof glyph === 'string') assert.doesNotMatch(glyph, /\p{Emoji}/u, glyph);

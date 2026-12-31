@@ -1,8 +1,10 @@
 // Components of textcn itself. MDXCN has no counterpart for these.
 import { bool, list, num, obj, oneOf, pos, str, text } from './schema.js';
 import { clean, maxWidth, padEnd, padStart, width, wrap } from './text.js';
-import { MIN_WIDTH, barRows, calc, chunk, compare, fail, facts, fmt, hang, heading, least, most, pairs, pct, ratio, show, spaced, subtract, signed, sum } from './layout.js';
+import { BAR_MAX, MIN_WIDTH, bar, barRows, calc, chunk, compare, fail, facts, fmt, hang, heading, least, most, pairs, pct, ratio, show, spaced, subtract, signed, sum } from './layout.js';
 import { qr as encode } from './qr.js';
+import { structure } from './structure.js';
+import { parseTime } from './time.js';
 
 const title = { title: str };
 const height = { height: { type: 'number', minimum: 3, maximum: 20 } };
@@ -46,13 +48,13 @@ function sheet(w, h) {
 const DIGITS = {
   0: '█▀█|█ █|▀▀▀', 1: '▀█ | █ |▀▀▀', 2: '▀▀█|█▀▀|▀▀▀', 3: '▀▀█| ▀█|▀▀▀', 4: '█ █|▀▀█|  ▀', 5: '█▀▀|▀▀█|▀▀▀',
   6: '█▀▀|█▀█|▀▀▀', 7: '▀▀█|  █|  ▀', 8: '█▀█|█▀█|▀▀▀', 9: '█▀█|▀▀█|▀▀▀',
-  '.': ' | |▀', ',': ' | |█', ':': ' |▀|▀', '-': '   |▀▀▀|   ', '+': '   |▄█▄| ▀ ', '%': '▀ █|▄▀ |▀ ▀',
+  '.': ' | |▀', ',': ' | |▌', ':': ' |▀|▀', '-': '   |▀▀▀|   ', '+': '   |▄█▄| ▀ ',
 };
 const big = {
   schema: obj({ value: text }, { ...title, label: str, hint: str }),
   render: ({ value, label, hint }, c) => {
     const s = flat(show(value));
-    const [, before, digits, after] = /^([^\d]*?)([-+]?\d[\d.,:]*%?)\s*(.*)$/.exec(s) ?? [];
+    const [, before, digits, after] = /^([^\d]*?)([-+]?\d[\d.,:]*)\s*(.*)$/.exec(s) ?? [];
     const words = facts([label, hint].filter(Boolean), c.w);
     if (digits && rich(c) && c.look.charts) {
       const shapes = [...digits].map((d) => DIGITS[d].split('|'));
@@ -125,6 +127,11 @@ const quadrant = {
     for (let y = 0; y <= rows * 2; y++) s.put(half, y, g.v);
     for (let x = 0; x < w; x++) s.put(x, rows, x === half ? g.cross : g.h);
     corner.forEach((k, n) => s.put(n % 2 ? w - width(names[k]) : 0, n < 2 ? 0 : rows * 2, names[k]));
+    // The ends of the x axis are named on the axis itself when that leaves some of it to see.
+    const [low, high] = [left, right].map((t) => (t ? flat(t) : ''));
+    const inline = [low, high].every((t) => width(t) <= half - 4);
+    if (inline && low) s.put(0, rows, `${low} `);
+    if (inline && high) s.put(w - width(high) - 1, rows, ` ${high}`);
     const spot = (v, size) => { // 0 to size-1 before the middle, then size+1 to 2*size
       const f = (v / max) * 2;
       return f < 1 ? Math.min(size - 1, Math.floor(f * size)) : size + 1 + Math.min(size - 1, Math.floor((f - 1) * size));
@@ -133,8 +140,8 @@ const quadrant = {
       const id = String(n + 1);
       const [x0, y0] = [spot(i.x, half), rows * 2 - spot(i.y, rows)];
       const spots = [];
-      for (let y = 0; y <= rows * 2; y++) for (let x = 0; x < w; x++) {
-        // Stay on the right side of both lines, however crowded it gets.
+      for (let y = 1; y < rows * 2; y++) for (let x = 0; x < w; x++) {
+        // The first and last line belong to the names of the quarters. Stay on the right side of both lines, however crowded it gets.
         if ((x < half) === (x0 < half) && (y < rows) === (y0 < rows) && (x + id.length <= half || x > half)) spots.push([x, y]);
       }
       const near = ([x, y]) => Math.abs(x - x0) + 2 * Math.abs(y - y0);
@@ -143,7 +150,7 @@ const quadrant = {
       s.put(at[0], at[1], id);
     });
     const middle = (t) => (t ? wrap(t, w).map((l) => centre(l, w)) : []);
-    const across = left && right && width(flat(left)) + width(flat(right)) + 2 <= w ? [flat(left) + ' '.repeat(w - width(flat(left)) - width(flat(right))) + flat(right)]
+    const across = inline ? [] : left && right && width(flat(left)) + width(flat(right)) + 2 <= w ? [flat(left) + ' '.repeat(w - width(flat(left)) - width(flat(right))) + flat(right)]
       : [left && `Left: ${left}`, right && `Right: ${right}`].filter(Boolean).flatMap((t) => wrap(t, c.w));
     return [...middle(top), ...s.lines(), ...middle(bottom), ...across, '',
       ...items.flatMap((i, n) => hang(`${padStart(String(n + 1), ids)}  `, i.label, c.w))];
@@ -291,17 +298,63 @@ const spread = {
     const [lo, hi] = [least(five.map((f) => f[0])), most(five.map((f) => f[4]))];
     const g = marks(c);
     const u = unit ? ` ${unit}` : '';
+    const labels = items.map((i) => flat(i.label));
+    const range = five.map((f) => `${fmt(f[0])} to ${fmt(f[4])}`);
+    const [kw, mw, rw] = [labels, five.map((f) => `${fmt(f[2])}${u}`), range].map(maxWidth);
+    // The range stands beside the median when that leaves enough room for the drawing.
+    const full = c.look.bars && c.w - kw - mw - rw - 8 >= 20;
+    const vw = full ? mw + rw + 4 : mw;
     const rows = barRows(items.map((i, n) => ({
-      label: flat(i.label), value: `${fmt(five[n][2])}${u}`,
+      label: labels[n], value: `${padStart(`${fmt(five[n][2])}${u}`, mw)}${full ? `  ${padEnd(`(${range[n]})`, rw + 2)}` : ''}`,
       draw: (w) => {
         const at = five[n].map((v) => (hi === lo ? 0 : Math.round(((v - lo) / (hi - lo)) * (w - 1))));
+        // Rounding must not hide that some values are below or above the middle half.
+        if (compare(five[n][0], five[n][1]) && at[4] > at[0]) at[1] = Math.max(at[1], at[0] + 1);
+        if (compare(five[n][3], five[n][4]) && at[4] > at[1]) at[3] = Math.min(at[3], at[4] - 1);
+        at[3] = Math.max(at[3], at[1]);
+        at[2] = Math.min(at[3], Math.max(at[1], at[2]));
         return Array.from({ length: w }, (_, x) => (x < at[0] || x > at[4] ? ' ' : x === at[2] ? g.middle
           : x >= at[1] && x <= at[3] ? g.half : x === at[0] ? g.start : x === at[4] ? g.end : g.h)).join('').trimEnd();
       },
     })), c);
-    const ranges = pairs(items.map((i, n) => [flat(i.label), `${fmt(five[n][0])} to ${fmt(five[n][4])}${u}`]), c.w);
-    return spaced([[...(c.look.bars ? [] : wrap('Median', c.w)), ...rows], [...(c.look.bars ? [] : wrap('Lowest to highest', c.w)), ...ranges],
+    const ranges = full ? [] : pairs(items.map((_, n) => [labels[n], `${range[n]}${u}`]), c.w);
+    // The scale stands under the drawing: at its left edge, or after the labels when they share the line.
+    const room = c.w - kw - vw - 4;
+    const [from, size] = room >= 10 ? [kw + 2, Math.min(room, BAR_MAX)] : [0, Math.min(c.w, BAR_MAX)];
+    const scale = c.look.bars && compare(lo, hi) && width(fmt(lo)) + width(fmt(hi)) + 2 <= size
+      ? [' '.repeat(from) + fmt(lo) + ' '.repeat(size - width(fmt(lo)) - width(fmt(hi))) + fmt(hi)] : [];
+    return spaced([[...(c.look.bars ? [] : wrap('Median', c.w)), ...rows, ...scale], [...(c.look.bars ? [] : wrap('Lowest to highest', c.w)), ...ranges],
       c.look.bars ? facts([`${g.middle} median`, `${g.half} middle half`, `${g.start}${g.h}${g.end} all`], c.w) : []]);
+  },
+};
+
+const ridge = {
+  schema: obj({ items: list(obj({ label: str, values: list(num) })) }, { ...title, unit: str }),
+  render: ({ items, unit }, c) => {
+    const every = items.flatMap((i) => i.values);
+    const [lo, hi] = [least(every), most(every)];
+    const u = unit ? ` ${unit}` : '';
+    const labels = items.map((i) => flat(i.label));
+    const middle = items.map((i) => `${fmt(quantile(i.values.toSorted(compare), 0.5))}${u}`);
+    const [kw, mw] = [maxWidth(labels), maxWidth(middle)];
+    const ends = [fmt(lo), `${fmt(hi)}${u}`];
+    const room = c.w - kw - mw - 4;
+    const cells = Math.min(48, room >= 12 ? room : c.w);
+    if (!rich(c) || !c.look.bars || cells < 12 || compare(lo, hi) === 0 || width(ends.join('')) + 1 > cells) {
+      return pairs(items.map((i, n) => [labels[n], `median ${middle[n]}, ${fmt(least(i.values))} to ${fmt(most(i.values))}${u}`]), c.w);
+    }
+    const rows = items.map(({ values }) => {
+      const count = new Array(cells).fill(0);
+      values.forEach((v) => { count[Math.min(cells - 1, Math.floor(((v - lo) / (hi - lo)) * cells))]++; });
+      // Smoothed over the neighbours, so that a few dozen values still give a shape.
+      const soft = count.map((n, x) => (count[x - 1] ?? 0) + 2 * n + (count[x + 1] ?? 0));
+      const top = Math.max(...soft);
+      return soft.map((n) => (n ? '▂▃▄▅▆▇█'[Math.ceil((n / top) * 7) - 1] : '▁')).join('');
+    });
+    const from = room >= 12 ? kw + 2 : 0;
+    return [...rows.flatMap((r, n) => (from ? [`${padEnd(labels[n], kw)}  ${r}  ${padStart(middle[n], mw)}`]
+      : [...(width(labels[n]) + mw + 2 <= c.w ? [labels[n] + ' '.repeat(cells - width(labels[n]) - width(middle[n])) + middle[n]] : [...wrap(labels[n], c.w), ...wrap(middle[n], c.w)]), r])),
+    `${' '.repeat(from)}${ends[0]}${' '.repeat(cells - width(ends.join('')))}${ends[1]}`, '', ...wrap('Taller means more often. The number is the median.', c.w)];
   },
 };
 
@@ -407,6 +460,7 @@ const panels = {
   schema: obj({ rows: { ...list(list(obj({}, {
     title: str, component: str, props: { type: 'object' }, list: { ...list(str), description: 'Lines with a bullet, instead of component and props' },
     span: { type: 'number', minimum: 1, maximum: 12, description: 'Share of the row. Default 1' },
+    strong: { ...bool, description: 'Double border, for the one panel that matters most' }, footer: { ...str, description: 'Last line, such as a question' },
   }))), description: 'Each row is a list of panels that stand side by side when the message has 60 columns or more' } }, title),
   render: ({ rows }, c) => {
     const all = rows.map((row, y) => row.map((p, x) => {
@@ -415,12 +469,13 @@ const panels = {
       const { title: own, ...rest } = p.props ?? {};
       const name = p.title ?? own;
       return {
-        name: name === undefined ? '' : flat(clean(name)), span: p.span ?? 1,
-        draw: (w) => (p.list ? p.list.flatMap((l) => hang(`${c.g.item} `, clean(l), w)) : c.child({ component: p.component, props: p.title === undefined ? rest : p.props }, w)),
+        name: name === undefined ? '' : flat(clean(name)), span: p.span ?? 1, strong: p.strong,
+        draw: (w) => [...(p.list ? p.list.flatMap((l) => hang(`${c.g.item} `, clean(l), w)) : c.child({ component: p.component, props: p.title === undefined ? rest : p.props }, w)), ...(p.footer ? ['', ...hang(c.look.charts ? `${c.g.now} ` : '', clean(p.footer), w)] : [])],
       };
     }));
-    const [tl, tr, bl, br] = rich(c) ? ['╭', '╮', '╰', '╯'] : ['+', '+', '+', '+'];
-    const { h, v } = marks(c);
+    const thin = rich(c) ? ['╭', '╮', '╰', '╯', '─', '│'] : ['+', '+', '+', '+', '-', '|'];
+    const thick = rich(c) ? ['╔', '╗', '╚', '╝', '═', '║'] : ['#', '#', '#', '#', '=', '#'];
+    const edge = (p) => (p.strong ? thick : thin);
     /** The panels of one row in boxes, or null when one of them needs more room. */
     const beside = (row) => {
       const room = c.w - (row.length - 1);
@@ -438,16 +493,16 @@ const panels = {
       const tall = Math.max(...bodies.map((b) => b.length));
       const line = (draw) => row.map((p, i) => draw(p, widths[i], i)).join(' ');
       return [
-        line((p, w) => { const t = p.name && width(p.name) <= w - 6 ? ` ${p.name} ` : ''; return `${tl}${t && h}${t}${h.repeat(w - 2 - width(t) - (t ? 1 : 0))}${tr}`; }),
-        ...Array.from({ length: tall }, (_, y) => line((_p, w, i) => `${v} ${padEnd(bodies[i][y] ?? '', w - 4)} ${v}`)),
-        line((_p, w) => `${bl}${h.repeat(w - 2)}${br}`),
+        line((p, w) => { const [tl, tr, , , h] = edge(p); const t = p.name && width(p.name) <= w - 6 ? ` ${p.name} ` : ''; return `${tl}${t && h}${t}${h.repeat(w - 2 - width(t) - (t ? 1 : 0))}${tr}`; }),
+        ...Array.from({ length: tall }, (_, y) => line((p, w, i) => { const v = edge(p)[5]; return `${v} ${padEnd(bodies[i][y] ?? '', w - 4)} ${v}`; })),
+        line((p, w) => { const [, , bl, br, h] = edge(p); return `${bl}${h.repeat(w - 2)}${br}`; }),
       ];
     };
     const out = [];
     let boxed = false;
     for (const row of all) {
       const box = c.look.charts && c.w >= 60 ? beside(row) : null;
-      const part = box ?? spaced(row.map((p) => [...(p.name ? heading(p.name, c.w, c) : []), ...p.draw(c.w)]));
+      const part = box ?? spaced(row.map((p) => [...(p.name ? heading(p.name, c.w, p.strong && c.g.rule ? { g: { rule: rich(c) ? '═' : '=' } } : c) : []), ...p.draw(c.w)]));
       out.push(...(out.length && !(box && boxed) ? [''] : []), ...part);
       boxed = Boolean(box);
     }
@@ -455,4 +510,127 @@ const panels = {
   },
 };
 
-export const extra = { panels, big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr };
+const span = { type: 'object', properties: { label: str, value: pos, children: list({ $ref: '#/$defs/span' }, 0) }, required: ['label', 'value'], additionalProperties: false };
+const flame = {
+  schema: { ...obj({ label: str, value: pos, children: list({ $ref: '#/$defs/span' }) }, { ...title, unit: str }), $defs: { span } },
+  render: ({ unit, title: _, ...root }, c) => {
+    if (compare(root.value, 0) === 0) fail('flame.value must be above 0');
+    const amount = (n) => `${fmt(n.value)}${unit ? ` ${unit}` : ''}`;
+    const share = (n) => pct(ratio(n.value, root.value));
+    const visit = (n, path) => {
+      const inside = sum((n.children ?? []).map((k) => k.value));
+      if (compare(inside, n.value) > 0) fail(`${path}.children add up to ${fmt(inside)}, more than their parent's ${fmt(n.value)}`);
+      n.children?.forEach((k, i) => visit(k, `${path}.children[${i}]`));
+    };
+    visit(root, 'flame');
+    const w = Math.min(c.w, 100);
+    if (!c.look.bars || w < 56) {
+      const nodes = (n) => ({ label: n.label, meta: n === root ? amount(n) : `${amount(n)}  ${share(n)}`, children: (n.children ?? []).map(nodes) });
+      return structure.tree.render({ nodes: [nodes(root)] }, c);
+    }
+    const boxes = [];
+    const small = [];
+    const lay = (n, x0, x1, depth) => {
+      if (x1 - x0 < 4) { small.push(n); return; }
+      boxes.push({ n, x0, x1, depth });
+      let run = 0;
+      for (const k of n.children ?? []) {
+        const at = (v) => x0 + Math.round((v / n.value) * (x1 - x0));
+        lay(k, at(run), at(run + Number(k.value)), depth + 1);
+        run += Number(k.value);
+      }
+    };
+    lay(root, 0, w - 1, 0);
+    const rows = (Math.max(...boxes.map((b) => b.depth)) + 1) * 2 + 1;
+    const edges = Array.from({ length: rows }, () => new Array(w).fill(0));
+    for (const { x0, x1, depth } of boxes) {
+      for (let x = x0; x < x1; x++) for (const y of [depth * 2, depth * 2 + 2]) { edges[y][x] |= 2; edges[y][x + 1] |= 8; }
+      for (let y = depth * 2; y < depth * 2 + 2; y++) for (const x of [x0, x1]) { edges[y][x] |= 4; edges[y + 1][x] |= 1; }
+    }
+    const s = sheet(w, rows);
+    edges.forEach((r, y) => r.forEach((e, x) => { if (e) s.put(x, y, marks(c).box[e]); }));
+    const listed = [];
+    for (const { n, x0, x1, depth } of boxes) {
+      const room = x1 - x0 - 1;
+      const label = flat(n.label);
+      const fits = [`${label}  ${amount(n)}${n === root ? '' : `  ${share(n)}`}`, `${label}  ${amount(n)}`].find((t) => width(t) + 2 <= room);
+      // A name without its amount still goes in the box. The amount is then listed below.
+      const name = !fits && width(label) <= room ? label : null;
+      if (name) small.push(n);
+      else if (!fits) listed.push(n);
+      const said = fits ?? name ?? String(listed.length);
+      s.put(x0 + (width(said) + 2 <= room ? 2 : 1), depth * 2 + 1, said);
+    }
+    const drawn = new Set(boxes.map((b) => b.n));
+    const ids = listed.length ? width(String(listed.length)) + 2 : 0;
+    const words = (n) => `${flat(n.label)}  ${amount(n)}  ${share(n)}`;
+    return [...s.lines(), ...(listed.length || small.length ? [''] : []),
+      ...listed.flatMap((n, i) => hang(padEnd(String(i + 1), ids), words(n), c.w)), ...small.flatMap((n) => hang(' '.repeat(ids), words(n) + (drawn.has(n) ? '' : ', too small to draw'), c.w))];
+  },
+};
+
+const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(' ');
+const day = {
+  schema: obj({ events: list(obj({ label: str, start: { ...str, description: 'Such as 09:30' }, end: str }, { note: str })) }, title),
+  render: ({ events }, c) => {
+    const all = events.map((e, i) => {
+      const [start, end] = ['start', 'end'].map((k) => parseTime(e[k], `day.events[${i}].${k}`));
+      if (end <= start) fail(`day.events[${i}].end must be after its start`);
+      return { ...e, from: start, to: end };
+    }).sort((a, b) => a.from - b.from || a.to - b.to);
+    const boxed = c.look.charts && c.w >= 24;
+    const w = Math.min(c.w, 44) - 6;
+    const [tl, tr, bl, br, h, v] = c.g.box;
+    const out = [];
+    let free = 0;
+    let end = all[0].from;
+    for (const e of all) {
+      if (e.from > end) { free += e.from - end; out.push(...wrap(`${long(e.from - end)} free`, c.w - 6).map((l) => (boxed ? `      ${l}` : l))); }
+      const words = [e.label, e.note].filter(Boolean);
+      const clash = e.from < end ? [`(overlaps by ${long(Math.min(end, e.to) - e.from)})`] : [];
+      if (!boxed) out.push(...hang('', `${clock(e.from)} to ${clock(e.to)}`, c.w), ...[...words, ...clash].flatMap((t) => wrap(t, c.w - 2)).map((l) => `  ${l}`));
+      else {
+        const body = [...words, ...clash].flatMap((t) => wrap(t, w - 4));
+        // One line per hour, so that a long event looks long.
+        const lines = Math.max(body.length, Math.min(8, Math.round((e.to - e.from) / 60)));
+        out.push(`${clock(e.from)} ${tl}${h.repeat(w - 2)}${tr}`, ...Array.from({ length: lines }, (_x, i) => `      ${v} ${padEnd(body[i] ?? '', w - 4)} ${v}`), `${clock(e.to)} ${bl}${h.repeat(w - 2)}${br}`);
+      }
+      end = Math.max(end, e.to);
+    }
+    return [...out, ...(free ? ['', ...wrap(`${long(free)} free between ${clock(all[0].from)} and ${clock(end)}`, c.w)] : [])];
+  },
+};
+
+const overlap = {
+  schema: obj({ sets: { ...list(str), description: 'Two to eight names' }, rows: list(obj({ in: { ...list(str, 0), description: 'The sets this group belongs to' }, value: pos }, { label: str })) }, title),
+  render: ({ sets, rows }, c) => {
+    if (sets.length < 2 || sets.length > 8) fail('overlap.sets needs two to eight names');
+    rows.forEach((r, i) => r.in.forEach((n) => { if (!sets.includes(n)) fail(`overlap.rows[${i}].in has "${n}". Known: ${sets.join(', ')}`); }));
+    const letter = sets.map((_, i) => String.fromCharCode(65 + i));
+    const sorted = rows.toSorted((a, b) => compare(b.value, a.value));
+    const totals = sets.map((s) => sum(rows.filter((r) => r.in.includes(s)).map((r) => r.value)));
+    const names = pairs(sets.map((s, i) => [`${c.look.charts ? `${letter[i]}  ` : ''}${flat(s)}`, `${fmt(totals[i])} in all`]), c.w);
+    const max = most(rows.map((r) => r.value));
+    const vw = maxWidth(rows.map((r) => fmt(r.value)));
+    // Some looks use symbols two columns wide.
+    const cw = maxWidth([c.g.full, c.g.empty]);
+    const cells = (list) => list.map((t) => padEnd(t, cw)).join(' ');
+    const lead = sets.length * (cw + 1) + 1;
+    const room = Math.min(BAR_MAX, c.w - lead - vw - 2);
+    if (!c.look.charts || room < 4) {
+      return spaced([sorted.flatMap((r) => hang('', `${r.in.length ? r.in.map(flat).join(' + ') : 'none'}: ${fmt(r.value)}${r.label ? ` (${r.label})` : ''}`, c.w)), names]);
+    }
+    const words = maxWidth(sorted.map((r) => flat(r.label ?? '')));
+    const beside = words && c.w - lead - vw - 4 - words >= 10;
+    const bw = beside ? Math.min(BAR_MAX, c.w - lead - vw - 4 - words) : room;
+    return [cells(letter).trimEnd(), ...sorted.flatMap((r) => {
+      const dots = sets.map((s) => (r.in.includes(s) ? c.g.full : c.g.empty));
+      const drawn = c.look.bars ? `${padEnd(bar(max ? r.value / max : 0, bw, c.g, false), bw)}  ` : '';
+      const first = `${padEnd(cells(dots), lead)}${drawn}${padStart(fmt(r.value), vw)}`;
+      return [first + (beside && r.label ? `  ${flat(r.label)}` : ''), ...(!beside && r.label ? hang(' '.repeat(lead), r.label, c.w) : [])];
+    }), '', ...names];
+  },
+};
+
+export const extra = { panels, flame, day, overlap, ridge, big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr };

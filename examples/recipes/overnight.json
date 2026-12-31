@@ -1,0 +1,101 @@
+{
+  "recipe": "overnight",
+  "props": {
+    "title": "LAST NIGHT",
+    "from": "23:00",
+    "to": "07:00",
+    "numbers": [
+      {
+        "label": "READY",
+        "value": 4
+      },
+      {
+        "label": "WAITING",
+        "value": 2
+      },
+      {
+        "label": "TESTS",
+        "value": 312
+      }
+    ],
+    "needs": [
+      {
+        "label": "Login",
+        "text": "One test fails now and then"
+      },
+      {
+        "label": "Invoices",
+        "text": "Adding an index locks the table for 20 seconds"
+      }
+    ],
+    "question": "Add the index now?  yes / no",
+    "runs": [
+      {
+        "label": "Search",
+        "start": "23:00",
+        "end": "01:40",
+        "state": "done"
+      },
+      {
+        "label": "Import",
+        "start": "23:10",
+        "end": "03:05",
+        "state": "done"
+      },
+      {
+        "label": "Login",
+        "start": "01:45",
+        "end": "06:20",
+        "state": "waits"
+      },
+      {
+        "label": "Invoices",
+        "start": "03:10",
+        "end": "06:00",
+        "state": "waits"
+      },
+      {
+        "label": "Docs",
+        "start": "05:30",
+        "end": "07:00",
+        "state": "done"
+      }
+    ],
+    "ready": [
+      {
+        "label": "Search by date",
+        "value": "+318"
+      },
+      {
+        "label": "Faster import",
+        "value": "+194"
+      },
+      {
+        "label": "Start guide",
+        "value": "+420"
+      },
+      {
+        "label": "Retry tests",
+        "value": "+142"
+      }
+    ],
+    "cost": [
+      {
+        "label": "Login",
+        "value": 4.6
+      },
+      {
+        "label": "Import",
+        "value": 3.2
+      },
+      {
+        "label": "Invoices",
+        "value": 2.9
+      },
+      {
+        "label": "Search",
+        "value": 2.3
+      }
+    ]
+  }
+}

@@ -12,9 +12,9 @@ MDXCN catalog
 Lines per section of
 llms.txt, Dec 29, 2026
 
-Knap    █████████████  2,178
-Comark  ████             752
-MDX     ████             642
+Knap    ■■■■■■■■■■■■■  2,178
+Comark  ■■■■             752
+MDX     ■■■■             642
 ```
 
 ```

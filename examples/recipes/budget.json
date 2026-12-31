@@ -1,0 +1,48 @@
+{
+  "recipe": "budget",
+  "props": {
+    "title": "DECEMBER",
+    "currency": "EUR",
+    "income": 6400,
+    "categories": [
+      {
+        "label": "Housing",
+        "spent": 1400,
+        "cap": 1400
+      },
+      {
+        "label": "Groceries",
+        "spent": 680,
+        "cap": 750
+      },
+      {
+        "label": "Travel",
+        "spent": 720,
+        "cap": 800
+      },
+      {
+        "label": "Eating out",
+        "spent": 540,
+        "cap": 400
+      }
+    ],
+    "bills": [
+      {
+        "date": "2 Jan",
+        "label": "Rent",
+        "value": 1400
+      },
+      {
+        "date": "5 Jan",
+        "label": "Electricity",
+        "value": 115
+      },
+      {
+        "date": "8 Jan",
+        "label": "Internet",
+        "value": 35
+      }
+    ],
+    "note": "Example numbers."
+  }
+}

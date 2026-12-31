@@ -38,13 +38,15 @@ const kpi = {
 
 const rank = {
   schema: obj({ items: list(obj({ label: str, value: pos }, { display: str, accent: bool })) },
-    { ...title, ...palette, order: oneOf('value', 'given') }),
-  render: ({ items, order = 'value' }, c) => {
-    const max = Math.max(...items.map((i) => i.value));
+    { ...title, ...palette, order: oneOf('value', 'given'), max: { ...pos, description: 'Highest possible value. The rest of each bar is then drawn as empty' } }),
+  render: ({ items, order = 'value', max: top }, c) => {
+    const over = top === undefined ? -1 : items.findIndex((i) => compare(i.value, top) > 0);
+    if (over >= 0) fail(`rank.items[${over}].value is above the max of ${fmt(top)}`);
+    const max = top ?? Math.max(...items.map((i) => i.value));
     const sorted = order === 'given' ? items : items.toSorted((a, b) => compare(b.value, a.value));
     return barRows(sorted.map((i) => ({
       label: accent(i, c), value: i.display === undefined ? fmt(i.value) : shown(i.display, i.value),
-      draw: (w) => bar(max ? i.value / max : 0, w, c.g, false),
+      draw: (w) => bar(max ? i.value / max : 0, w, c.g, top !== undefined),
     })), c);
   },
 };

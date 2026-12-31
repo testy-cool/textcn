@@ -1,0 +1,47 @@
+{
+  "component": "flame",
+  "props": {
+    "title": "ONE REQUEST",
+    "unit": "ms",
+    "label": "total",
+    "value": 1240,
+    "children": [
+      {
+        "label": "fetch",
+        "value": 820,
+        "children": [
+          {
+            "label": "connect",
+            "value": 180
+          },
+          {
+            "label": "wait",
+            "value": 540
+          },
+          {
+            "label": "body",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "label": "parse",
+        "value": 310,
+        "children": [
+          {
+            "label": "read",
+            "value": 220
+          },
+          {
+            "label": "extract",
+            "value": 90
+          }
+        ]
+      },
+      {
+        "label": "save",
+        "value": 110
+      }
+    ]
+  }
+}

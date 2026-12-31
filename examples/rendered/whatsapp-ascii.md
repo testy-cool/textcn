@@ -747,6 +747,87 @@ NEXT -----------------------
 - Reply to Ana
 ```
 
+## flame
+
+```
+ONE REQUEST
+
+total  1,240 ms
+|- fetch  820 ms  66.1%
+|  |- connect  180 ms  14.5%
+|  |- wait  540 ms  43.5%
+|  `- body  100 ms  8.1%
+|- parse  310 ms  25%
+|  |- read  220 ms  17.7%
+|  `- extract  90 ms  7.3%
+`- save  110 ms  8.9%
+```
+
+## day
+
+```
+WEDNESDAY
+
+09:30 +--------------------+
+      | Dentist            |
+10:15 +--------------------+
+      15 min free
+10:30 +--------------------+
+      | Deep work          |
+      | Phone off          |
+      |                    |
+13:00 +--------------------+
+      1 h free
+14:00 +--------------------+
+      | Call with Ana      |
+      | Bring the price    |
+      | list               |
+15:00 +--------------------+
+      5 h free
+20:00 +--------------------+
+      | Dinner             |
+      |                    |
+22:00 +--------------------+
+
+6 h 15 min free between
+09:30 and 22:00
+```
+
+## overlap
+
+```
+WHICH TOOL READS WHICH PAGE
+
+A B C
+* * *  #################  52
+       all three
+* * .  #############      41
+* . .  ############       38
+       only Tool A
+. . .  ####               13
+       none of them
+. * *  ##                  6
+
+A  Tool A  131 in all
+B  Tool B  99 in all
+C  Tool C  58 in all
+```
+
+## ridge
+
+```
+RESPONSE TIME
+
+Mon  median 214 ms, 95 to
+     867 ms
+Tue  median 218 ms, 63 to
+     854 ms
+Wed  median 605.5 ms, 148 to
+     769 ms
+Thu  median 227 ms, 99 to
+     807 ms
+```
+
 ## big
 
 ```
@@ -778,19 +859,18 @@ Mon   Tue   Wed   Thu   Fri
 WHAT TO BUILD
 
           useful
-DO NOW 1     |         PLAN
-             |       3
+DO NOW       |         PLAN
+     1       |       3
              |
           4  |
              |
--------------+-------------
+easy --------+-------- hard
    2         |
              |
              |          5
              |
 MAYBE        |         SKIP
         less useful
-easy                   hard
 
 1  Search
 2  Dark mode
@@ -863,9 +943,10 @@ last 118  +18 (+18%)
 ```
 RESPONSE TIME
 
-HTTP      |=|         160 ms
+HTTP      |||         160 ms
 Browser      |=|=--|  600 ms
 Cached   ||            31 ms
+         20      980
 
 HTTP     120 to 340 ms
 Browser  410 to 980 ms

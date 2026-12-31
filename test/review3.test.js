@@ -71,7 +71,7 @@ test('progress past its target without a unit is named once', () => {
 
 test('the minimal preset draws no bars', () => {
   for (const slug of ['bars', 'gantt', 'rank', 'funnel', 'bullet', 'score', 'waterfall', 'stack', 'meter']) for (const w of [12, 28, 72]) {
-    assert.doesNotMatch(lines(slug, fixtures[slug], { preset: 'minimal', width: w }).join(''), /[█▁-▇░●◐]/, slug);
+    assert.doesNotMatch(lines(slug, fixtures[slug], { preset: 'minimal', width: w }).join(''), /[■█▁-▇░●◐]/, slug);
   }
 });
 

@@ -4,6 +4,7 @@ import { bool, list, num, obj, oneOf, pos, str, text, unit } from './schema.js';
 import { STATES, parseDays } from './charts.js';
 import { bar, compare, fail, fmt, pct, ratio, show, subtract, signed, sum } from './layout.js';
 import { width } from './text.js';
+import { parseTime } from './time.js';
 
 const wide = (c) => c.w >= 60 && c.look.charts;
 const panel = (title, component, props, span) => ({ title, component, props, ...(span ? { span } : {}) });
@@ -29,10 +30,11 @@ const agents = {
     { title: str, limits: list(obj({ label: str, used: unit })), question: str }),
   compose: ({ agents: all, limits, question }, c) => {
     const of = (state) => all.filter((a) => a.state === state);
+    const urgent = question && of('needs you').length;
     const rows = (state) => of(state).length && panel(`${state.toUpperCase()} (${of(state).length})`, 'spec',
       { rows: of(state).map((a) => ({ label: a.name, value: a.task + (a.time ? ` (${a.time})` : '') })) });
     const used = limits && panel('LIMITS', 'spec', { rows: limits.map((l) => ({ label: l.label, value: gauge(l.used, c) })) });
-    return [place([[rows('needs you')], [rows('working')], [rows('done'), used], [rows('idle')]]), ...ask(question, c)];
+    return [place([[of('needs you').length && { ...rows('needs you'), strong: true, ...(question ? { footer: question } : {}) }], [rows('working')], [rows('done'), used], [rows('idle')]]), ...(urgent ? [] : ask(question, c))];
   },
 };
 
@@ -96,7 +98,7 @@ const benchmark = {
     const priced = tools.filter((t) => t.cost !== undefined);
     return [place([
       [panel('BEST', 'big', { value: pct(ratio(best.passed, total)), label: best.label }, 2),
-        panel(`PASSED, OF ${fmt(total)}`, 'rank', { items: tools.map((t) => ({ label: t.label, value: t.passed })) }, 3)],
+        panel(`PASSED, OF ${fmt(total)}`, 'rank', { max: total, items: tools.map((t) => ({ label: t.label, value: t.passed })) }, 3)],
       [timed.length && panel('TIME', 'spread', { ...(u ? { unit: u } : {}), items: timed.map((t) => ({ label: t.label, values: t.times })) })],
       [priced.length && panel('COST', 'spec', { rows: priced.map((t) => ({ label: t.label, value: show(t.cost) })) }), note && panel('NOTE', 'frame', { text: note })],
     ])];
@@ -168,9 +170,95 @@ const machine = {
       [panel('PROCESSOR', 'kpi', { value: `${fmt(cpu.at(-1))}%`, data: cpu }),
         panel('MEMORY', 'frame', { text: `${gauge(ratio(memory.used, memory.total), c)}\n${fmt(memory.used)} of ${fmt(memory.total)} ${u}\n${fmt(subtract(memory.total, memory.used))} ${u} free` })],
       [disk && panel('DISK', 'treemap', { items: disk, unit: u, height: 10 })],
-      [top && panel('USES THE MOST, IN %', 'rank', { items: top })],
+      [top && panel('USES THE MOST, IN % OF ALL', 'rank', { max: 100, items: top })],
     ])];
   },
 };
 
-export const blocks = { agents, 'pull-request': pullRequest, status, benchmark, stock, today, release, machine };
+const overnight = {
+  description: 'What ran while you slept: totals, what waits for you, when each run worked, what is ready and what it cost.',
+  schema: obj({ from: { ...str, description: 'Such as 23:00' }, to: str, runs: list(obj({ label: str, start: str, end: str, state: { ...str, description: 'One word, such as done or failed' } })) }, {
+    title: str, numbers: list(number), needs: list(obj({ label: str, text: str })), question: str,
+    ready: list(obj({ label: str }, { value: text })), cost: list(obj({ label: str, value: pos })), currency: str,
+  }),
+  compose: ({ from, to, runs, numbers, needs, question, ready, cost, currency = '$' }, c) => {
+    const begin = parseTime(from, 'overnight.from');
+    const after = (t, path) => { const m = parseTime(t, path); return m < begin ? m + 1440 : m; };
+    const end = after(to, 'overnight.to');
+    if (end === begin) fail('overnight.to must differ from overnight.from');
+    const cells = 32;
+    const strip = wide(c) && Math.max(...runs.map((r) => width(r.label) + width(r.state))) + cells + 8 <= c.w;
+    const rows = runs.map((r, i) => {
+      const [a, b] = ['start', 'end'].map((k) => after(r[k], `overnight.runs[${i}].${k}`));
+      if (b < a || b > end) fail(`overnight.runs[${i}] must lie between ${from} and ${to}`);
+      const at = (m) => Math.round(((m - begin) / (end - begin)) * cells);
+      const [x, y] = [Math.min(at(a), cells - 1), Math.max(at(b), at(a) + 1)];
+      return { label: r.label, value: strip ? `${c.g.track.repeat(x)}${c.g.fill.repeat(Math.min(cells, y) - x)}${c.g.track.repeat(cells - Math.min(cells, y))} ${r.state}` : `${r.start} to ${r.end}, ${r.state}` };
+    });
+    const total = cost && sum(cost.map((k) => k.value));
+    return [place([
+      ...cards(numbers, c),
+      [needs && { ...panel(`NEEDS YOU (${needs.length})`, 'spec', { rows: needs.map((n) => ({ label: n.label, value: n.text })) }), strong: true, ...(question ? { footer: question } : {}) }],
+      [panel(`RUNS, ${from} TO ${to}`, 'spec', { rows })],
+      [ready && panel(`READY (${ready.length})`, 'spec', { rows: ready.map((r) => ({ label: r.label, value: r.value === undefined ? '' : show(r.value) })) }),
+        cost && panel(`COST, ${currency}${fmt(total)} IN ALL`, 'rank', { items: cost })],
+    ]), ...(needs ? [] : ask(question, c))];
+  },
+};
+
+const crawl = {
+  description: 'One scrape of a site: how many pages arrived, why the others failed, how speed changed, and the likely cause.',
+  schema: obj({ ok: pos, failed: list(obj({ label: str, value: pos })) }, {
+    title: str, numbers: list(number), unit: str, times: { ...list(obj({ label: str, values: list(num) })), description: 'Response times per hour or per proxy' },
+    paths: { ...list(obj({ label: str, value: pos })), description: 'Percent of failed requests per path' }, cause: str,
+  }),
+  compose: ({ ok, failed, numbers, unit: u, times, paths, cause }, c) => {
+    const total = sum([ok, ...failed.map((f) => f.value)]);
+    if (compare(total, 0) === 0) fail('crawl needs at least one request');
+    const first = panel('DELIVERED', 'big', { value: pct(ratio(ok, total)), label: `${fmt(ok)} of ${fmt(total)}` });
+    const more = wide(c) && (numbers?.length ?? 0) <= 2 ? cards(numbers, c)[0] ?? [] : null;
+    return [place([
+      ...(more ? [[first, ...more]] : [[first], ...cards(numbers, c)]),
+      [panel('WHERE THEY WENT', 'rank', { max: total, order: 'given', items: [{ label: 'Delivered', value: ok }, ...failed] })],
+      [times && panel('SPEED', 'ridge', { items: times, ...(u ? { unit: u } : {}) })],
+      [paths && panel('FAILED, IN % OF EACH PATH', 'rank', { max: 100, items: paths }), cause && panel('LIKELY CAUSE', 'frame', { text: cause })],
+    ])];
+  },
+};
+
+const budget = {
+  description: 'A month of money: in, out and left, each category against its cap, and the bills still to come.',
+  schema: obj({ income: pos, categories: list(obj({ label: str, spent: pos, cap: pos })) }, { title: str, currency: str, bills: list(obj({ label: str, value: pos }, { date: str })), note: str }),
+  compose: ({ income, categories, currency, bills, note }, c) => {
+    const spent = sum(categories.map((k) => k.spent));
+    const over = categories.filter((k) => compare(k.spent, k.cap) > 0);
+    const money = (v) => `${fmt(v)}${currency ? ` ${currency}` : ''}`;
+    return [place([
+      ...cards([{ label: 'IN', value: income }, { label: 'OUT', value: spent }, { label: 'LEFT', value: subtract(income, spent) }].map((n) => ({ ...n, ...(currency ? { hint: currency } : {}) })), c),
+      [over.length && { ...panel('OVER THE CAP', 'spec', { rows: over.map((k) => ({ label: k.label, value: `${money(subtract(k.spent, k.cap))} too much` })) }), strong: true }],
+      [panel('SPENT AGAINST THE CAP', 'bullet', { items: categories.map((k) => ({ label: k.label, value: k.spent, target: k.cap })) })],
+      [bills && panel(`BILLS TO COME, ${money(sum(bills.map((b) => b.value)))}`, 'spec', { rows: bills.map((b) => ({ label: b.label, value: fmt(b.value) + (b.date ? `  ${b.date}` : '') })) }), note && panel('NOTE', 'frame', { text: note })],
+    ])];
+  },
+};
+
+const pair = obj({ label: str, value: text });
+const trip = {
+  description: 'One card for a trip: flights or trains, where you stay, the plan per day and what to do before you go.',
+  schema: obj({}, {
+    title: str, rides: list(obj({ label: str, from: str, to: str }, { note: { ...str, description: 'Such as the flight number' } })), stay: list(pair), info: list(pair),
+    plan: list(obj({ label: str }, { date: str, state: oneOf('done', 'now', 'next'), note: str })), tasks: list(obj({ label: str }, { done: bool, note: str })),
+  }),
+  compose: ({ rides, stay, info, plan, tasks }, c) => {
+    if (!rides && !stay && !info && !plan && !tasks) fail('trip needs rides, stay, info, plan or tasks');
+    return [place([
+      [rides && panel('ON THE WAY', 'spec', { rows: rides.map((r) => ({ label: r.label, value: `${r.from} ${c.g.arrow} ${r.to}`, ...(r.note ? { note: r.note } : {}) })) })],
+      [stay && panel('STAY', 'spec', { rows: stay }), info && panel('GOOD TO KNOW', 'spec', { rows: info })],
+      [plan && panel('PLAN', 'timeline', { events: plan }), tasks && panel(`BEFORE YOU GO, ${tasks.filter((t) => !t.done).length} LEFT`, 'check', { items: tasks })],
+    ])];
+  },
+};
+
+export const blocks = {
+  agents, overnight, 'pull-request': pullRequest, status, crawl, benchmark, stock, today, trip, budget, release, machine,
+};

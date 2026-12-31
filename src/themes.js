@@ -1,6 +1,6 @@
 // Glyph sets. Every glyph carries meaning: a state, a quantity or a direction.
 const quiet = {
-  fill: '█', track: '·', left: '░', planned: '═', target: '│',
+  fill: '■', track: '·', left: '░', planned: '═', target: '│',
   done: '✓', now: '▸', next: '○', item: '•', mark: '◂',
   chosen: '✓', rejected: '×', option: '○',
   checked: '[x]', unchecked: '[ ]', yes: 'yes', no: 'no',

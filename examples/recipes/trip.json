@@ -1,0 +1,79 @@
+{
+  "recipe": "trip",
+  "props": {
+    "title": "LISBON, 14 TO 18 MAY",
+    "rides": [
+      {
+        "label": "Thu 14 May",
+        "from": "Bucharest 06:40",
+        "to": "Lisbon 09:05",
+        "note": "Flight AB 123"
+      },
+      {
+        "label": "Mon 18 May",
+        "from": "Lisbon 20:15",
+        "to": "Bucharest 02:25",
+        "note": "Flight AB 124"
+      }
+    ],
+    "stay": [
+      {
+        "label": "Hotel",
+        "value": "Casa Exemplo"
+      },
+      {
+        "label": "From",
+        "value": "14 May, 15:00"
+      },
+      {
+        "label": "Until",
+        "value": "18 May, 11:00"
+      }
+    ],
+    "info": [
+      {
+        "label": "Clock",
+        "value": "2 hours earlier"
+      },
+      {
+        "label": "Metro",
+        "value": "35 min to the center"
+      }
+    ],
+    "plan": [
+      {
+        "date": "Thu",
+        "label": "Walk through Baixa"
+      },
+      {
+        "date": "Fri",
+        "label": "Train to Sintra",
+        "note": "08:30"
+      },
+      {
+        "date": "Sat",
+        "label": "Belem and the ferry"
+      },
+      {
+        "date": "Sun",
+        "label": "Alfama, dinner at 20:00"
+      }
+    ],
+    "tasks": [
+      {
+        "label": "Passports",
+        "done": true
+      },
+      {
+        "label": "Insurance",
+        "done": true
+      },
+      {
+        "label": "Check in online"
+      },
+      {
+        "label": "Download the map"
+      }
+    ]
+  }
+}

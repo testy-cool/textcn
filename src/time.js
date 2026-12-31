@@ -17,6 +17,13 @@ export function parseDate(value, path) {
   }
   return t;
 }
+/** Minutes since midnight for a time such as 09:30. 24:00 is the end of the day. */
+export function parseTime(value, path) {
+  const [, h, m] = /^(\d{1,2}):(\d{2})$/.exec(value) ?? [];
+  const minutes = h * 60 + Number(m);
+  if (!(m < 60 && minutes <= 1440)) fail(`${path} must be a time such as 09:30, got "${value}"`);
+  return minutes;
+}
 export function day(t) {
   const d = new Date(t);
   return `${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;

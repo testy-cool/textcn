@@ -21,15 +21,15 @@ test('numbers print exactly', () => {
 test('rank bars are in proportion and sorted', () => {
   const out = lines('rank', { items: [{ label: 'a', value: 25 }, { label: 'b', value: 100 }, { label: 'c', value: 50 }, { label: 'd', value: 0 }] }, { width: 47 });
   assert.deepEqual(out.map((l) => l[0]), ['b', 'c', 'a', 'd']);
-  assert.deepEqual(out.map((l) => count(l, '█')), [39, 20, 10, 0]);
+  assert.deepEqual(out.map((l) => count(l, '■')), [39, 20, 10, 0]);
 });
 
 test('meter and waffle fill to the value', () => {
-  assert.equal(count(lines('waffle', { value: 0.73 }).join(''), '█'), 73);
-  assert.equal(count(lines('waffle', { value: 0.999 }).join(''), '█'), 99);
+  assert.equal(count(lines('waffle', { value: 0.73 }).join(''), '■'), 73);
+  assert.equal(count(lines('waffle', { value: 0.999 }).join(''), '■'), 99);
   assert.equal(count(lines('waffle', { value: 0.73 }, { width: 12, theme: 'playful' }).join(''), '🟩'), 73);
   const m = lines('meter', { value: 0.5 }, { width: 27 })[0];
-  assert.deepEqual([count(m, '█'), count(m, '·')], [10, 10]);
+  assert.deepEqual([count(m, '■'), count(m, '·')], [10, 10]);
 });
 
 test('stack shares always fill the bar and keep small parts visible', () => {
@@ -136,7 +136,7 @@ test('timer and countdown state exact spans and when they were taken', () => {
 test('gantt accepts dates', () => {
   const out = lines('gantt', { progress: '2026-03-10', items: [
     { label: 'a', start: '2026-03-01', end: '2026-03-15', complete: 1 }, { label: 'b', start: '2026-03-15', end: '2026-03-29', complete: 0 }] });
-  assert.ok(out.includes('██████████████··············') && out.includes('··············░░░░░░░░░░░░░░'));
+  assert.ok(out.includes('■■■■■■■■■■■■■■··············') && out.includes('··············░░░░░░░░░░░░░░'));
   assert.ok(out.includes('Mar 1, 2026 to Mar 15, 2026') && out.includes('Now: Mar 10, 2026'));
 });
 

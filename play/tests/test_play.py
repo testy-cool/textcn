@@ -132,7 +132,7 @@ async def test_gallery_click_picks_a_look():
         assert len(texts) == 8 and all("/docs" in t for t in texts)
         await pilot.click(app.query(Tile)[3].query_one(Message))
         await pilot.pause(WAIT)
-        assert app.look == "minimal" and not app.gallery and "█" not in shown(app)
+        assert app.look == "minimal" and not app.gallery and "■" not in shown(app)
 
 
 async def test_drag_changes_the_width():
@@ -156,7 +156,7 @@ async def test_search_and_escape():
         assert app.name_ == "gantt" and [o.id for o in view.options if o.id] == ["gantt"]
         await pilot.press("enter", "escape")
         await pilot.pause(WAIT)
-        assert len([o for o in view.options if o.id]) == 68 and app.name_ == "gantt" and app.focused is view
+        assert len([o for o in view.options if o.id]) == 76 and app.name_ == "gantt" and app.focused is view
 
 
 async def test_copy_has_the_fence(monkeypatch):

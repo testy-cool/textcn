@@ -27,8 +27,14 @@ from .engine import Engine
 from .numbers import between, shuffled
 
 GROUPS = {
-    "Blocks": ["agents", "pull-request", "status", "benchmark", "stock", "today", "release", "machine", "decide", "workout-tracker"],
-    "New": ["panels", "big", "columns", "quadrant", "treemap", "sequence", "candles", "spread", "branches", "track", "qr"],
+    "Blocks": [
+        "agents", "overnight", "pull-request", "status", "crawl", "benchmark", "stock", "today", "trip", "budget", "release",
+        "machine", "decide", "workout-tracker",
+    ],
+    "New": [
+        "panels", "flame", "day", "overlap", "ridge", "big", "columns", "quadrant", "treemap", "sequence", "candles", "spread",
+        "branches", "track", "qr",
+    ],
     "Compare numbers": ["rank", "bars", "slope", "bullet", "stack", "waffle", "meter", "score", "funnel", "waterfall"],
     "Over time": ["plot", "spark", "heatmap", "activity", "uptime", "cells"],
     "Dates": ["timeline", "gantt", "calendar", "timer", "countdown"],

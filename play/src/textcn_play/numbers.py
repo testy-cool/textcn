@@ -47,6 +47,14 @@ def _walk(node: object, key: str = "", top: float | None = None) -> object:
     return _new(node, top) if key in QUANTITIES and _number(node) else node
 
 
+def _whole(node: dict) -> None:
+    parts = node.get("children") or []
+    for part in parts:
+        _whole(part)
+    if parts:
+        node["value"] = sum(p["value"] for p in parts)
+
+
 def shuffled(source: str) -> str | None:
     """The same document with other quantities, or None when it has none."""
     try:
@@ -62,6 +70,8 @@ def shuffled(source: str) -> str | None:
         if new.get("component") == "waterfall":  # the last bar is the sum of the others
             *steps, last = props["items"]
             last["value"] = sum(s["value"] for s in steps)
+        if new.get("component") == "flame":  # a whole is at least the sum of its parts
+            _whole(props)
         if "candles" in props:  # each day opens where the last one closed
             price = props["candles"][0]["open"]
             for day in props["candles"]:
@@ -74,7 +84,10 @@ def shuffled(source: str) -> str | None:
 def between(old: object, new: object, t: float) -> object:
     """A document part of the way from old to new."""
     if isinstance(old, dict) and isinstance(new, dict):
-        return {k: between(old.get(k, v), v, t) for k, v in new.items()}
+        out = {k: between(old.get(k, v), v, t) for k, v in new.items()}
+        if out.get("component") == "flame":  # rounding each part can push them past their whole
+            _whole(out["props"])
+        return out
     if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         return [between(a, b, t) for a, b in zip(old, new)]
     if _number(old) and _number(new) and old != new:

@@ -117,8 +117,8 @@ test('the workout totals keep their words whole at 12 columns', () => {
 });
 
 test('a value below its label drops the indentation when it needs the whole line', () => {
-  assert.deepEqual(at12('rank', { items: [{ label: 'Visits', value: 123456789 }] }), ['Visits', '123,456,789', '█'.repeat(12)]);
-  assert.deepEqual(at12('rank', { items: [{ label: 'Visits', value: 12345678 }] }), ['Visits', '  12,345,678', '█'.repeat(12)]);
+  assert.deepEqual(at12('rank', { items: [{ label: 'Visits', value: 123456789 }] }), ['Visits', '123,456,789', '■'.repeat(12)]);
+  assert.deepEqual(at12('rank', { items: [{ label: 'Visits', value: 12345678 }] }), ['Visits', '  12,345,678', '■'.repeat(12)]);
   const big = 123456789;
   for (const [slug, props] of [['rank', { items: [{ label: 'Visits', value: big }, { label: 'b', value: 7 }] }],
     ['bullet', { items: [{ label: 'Visits', value: big, target: big }] }],

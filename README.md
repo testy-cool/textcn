@@ -1,6 +1,6 @@
 # textcn
 
-textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev) and adds 11 of its own, such as `treemap`, `sequence` and `qr`. Blocks put several of them on one screen.
+textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev) and adds 15 of its own, such as `treemap`, `sequence` and `qr`. Blocks put several of them on one screen.
 
 It needs Node.js 20 or newer and has no dependencies. The Hermes plugin needs Node.js 22.13 or newer.
 
@@ -12,8 +12,8 @@ Send the output as it is, including the fence:
 
 ````
 ```
-/docs     ██████████  12,400
-/install  ███          4,100
+/docs     ■■■■■■■■■■  12,400
+/install  ■■■          4,100
 ```
 ````
 
@@ -41,6 +41,10 @@ $ node bin/textcn.js render examples/recipes/workout-tracker.json --preset dashb
 | `sequence` | Who calls whom, from top to bottom |
 | `candles` | Prices with open, high, low and close |
 | `spread` | Lowest, median and highest of many measurements |
+| `ridge` | The shape of many measurements, such as two separate peaks |
+| `flame` | What a total is made of, parts under their whole |
+| `overlap` | How many things belong to which combination of groups |
+| `day` | Appointments as long as they last, with the free time between |
 | `branches` | Commits and merges, like `git log --graph` |
 | `track` | Stops on a line: passed, here and ahead |
 | `qr` | A code to scan, with the link under it |
@@ -55,11 +59,15 @@ A block is a whole screen made of components. You give it plain data, and it cho
 | Block | Shows |
 | --- | --- |
 | `agents` | Who waits for you, who works, what is done, and how much of each limit is used |
+| `overnight` | What ran while you slept, what waits for you, what is ready and what it cost |
 | `pull-request` | What it does, its checks, its files and the decision |
 | `status` | One line per service with its last days, then what went wrong |
+| `crawl` | How many pages arrived, why others failed, how speed changed and the likely cause |
 | `benchmark` | The best tool, how many cases each passed, time and cost |
 | `stock` | Last price, facts, candles and news |
 | `today` | Numbers, plan and to-do list |
+| `trip` | Rides, where you stay, the plan and what to do before you go |
+| `budget` | In, out and left, each category against its cap, and bills to come |
 | `release` | Version, what changed and the commits |
 | `machine` | Processor, memory, disk and the busiest programs |
 
@@ -69,7 +77,7 @@ $ node bin/textcn.js example machine | node bin/textcn.js render --mode terminal
 
 From 60 columns the parts stand side by side in boxes. In a narrower message they follow each other under plain headings. `examples/rendered/blocks.md` shows both. Blocks are recipes, so `render --recipe` and `"recipe"` work as with `decide`.
 
-To arrange your own, use the `panels` component. Each row is a list of panels. A panel has a `title` and either `component` with `props`, or `list` for lines with a bullet. `span` makes one wider than its neighbours.
+To arrange your own, use the `panels` component. Each row is a list of panels. A panel has a `title` and either `component` with `props`, or `list` for lines with a bullet. `span` makes one wider than its neighbours, `strong` gives the most important one a double border, and `footer` adds a last line such as a question.
 
 ## Playground
 

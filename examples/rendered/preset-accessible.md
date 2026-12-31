@@ -838,6 +838,77 @@ NEXT
 - Reply to Ana
 ```
 
+## flame
+
+```
+ONE REQUEST
+
+1 total  1,240 ms
+1.1 fetch  820 ms  66.1%
+1.1.1 connect  180 ms  14.5%
+1.1.2 wait  540 ms  43.5%
+1.1.3 body  100 ms  8.1%
+1.2 parse  310 ms  25%
+1.2.1 read  220 ms  17.7%
+1.2.2 extract  90 ms  7.3%
+1.3 save  110 ms  8.9%
+```
+
+## day
+
+```
+WEDNESDAY
+
+09:30 to 10:15
+  Dentist
+15 min free
+10:30 to 13:00
+  Deep work
+  Phone off
+1 h free
+14:00 to 15:00
+  Call with Ana
+  Bring the price list
+5 h free
+20:00 to 22:00
+  Dinner
+
+6 h 15 min free between
+09:30 and 22:00
+```
+
+## overlap
+
+```
+WHICH TOOL READS WHICH PAGE
+
+Tool A + Tool B + Tool C: 52
+(all three)
+Tool A + Tool B: 41
+Tool A: 38 (only Tool A)
+none: 13 (none of them)
+Tool B + Tool C: 6
+
+Tool A  131 in all
+Tool B  99 in all
+Tool C  58 in all
+```
+
+## ridge
+
+```
+RESPONSE TIME
+
+Mon  median 214 ms, 95 to
+     867 ms
+Tue  median 218 ms, 63 to
+     854 ms
+Wed  median 605.5 ms, 148 to
+     769 ms
+Thu  median 227 ms, 99 to
+     807 ms
+```
+
 ## big
 
 ```

@@ -60,11 +60,45 @@ test('candles refuse impossible prices and sum up the change', () => {
   assert.throws(() => lines('candles', { candles: [{ open: 5, high: 6, low: 5.5, close: 6 }] }), /low is above another price/);
 });
 
-test('spread computes the median and the range', () => {
-  const out = text('spread', { items: [{ label: 'even', values: [4, 1, 3, 2] }, { label: 'odd', values: [9, 1, 5] }] }, wide);
-  assert.match(out, /even.* 2\.5\n/);
-  assert.match(out, /odd.* 5\n/);
-  assert.match(out, /even {2}1 to 4\nodd {3}1 to 9/);
+test('spread shows the median, the range and both ends of every line', () => {
+  const props = { items: [{ label: 'even', values: [4, 1, 3, 2] }, { label: 'odd', values: [9, 1, 5] }] };
+  assert.match(text('spread', props, wide), /even {2}├.*┤ .* 2\.5 {2}\(1 to 4\)\nodd {3}├.*┤ .* 5 {2}\(1 to 9\)\n {6}1 +9\n/);
+  assert.match(text('spread', props), /even.* 2\.5\n[^]*even {2}1 to 4\nodd {3}1 to 9/);
+});
+
+test('flame puts each part under its whole', () => {
+  const props = { label: 'all', value: 100, children: [{ label: 'left', value: 50, children: [{ label: 'deep', value: 25 }] }, { label: 'right', value: 50 }] };
+  const out = lines('flame', props, wide);
+  assert.equal(out[3].indexOf('left'), out[5].indexOf('deep'));
+  assert.ok(Math.abs(out[3].indexOf('│', 1) - 36) <= 1, out[3]);
+  assert.match(text('flame', props), /^all {2}100\n├─ left {2}50 {2}50%\n│ {2}└─ deep/);
+  assert.throws(() => lines('flame', { label: 'a', value: 1, children: [{ label: 'b', value: 2 }] }), /flame\.children add up to 2, more than their parent's 1/);
+});
+
+test('day sorts, counts free time and points out overlaps', () => {
+  const event = (label, start, end) => ({ label, start, end });
+  const out = text('day', { events: [event('late', '12:00', '13:00'), event('early', '9:00', '10:30'), event('both', '12:30', '14:00')] }, wide);
+  assert.ok(out.indexOf('early') < out.indexOf('late'));
+  assert.match(out, /1 h 30 min free\n[^]*\(overlaps by 30 min\)[^]*1 h 30 min free between 09:00 and 14:00/);
+  assert.throws(() => lines('day', { events: [event('x', '10:00', '09:00')] }), /events\[0\]\.end must be after its start/);
+  assert.throws(() => lines('day', { events: [event('x', '10:00', '25:00')] }), /must be a time such as 09:30/);
+});
+
+test('overlap counts each set over all its groups', () => {
+  assert.match(text('overlap', fixtures.overlap), /● ○ ○ {2}■+ +38\n/);
+  assert.match(text('overlap', fixtures.overlap), /A {2}Tool A {2}131 in all\nB {2}Tool B {2}99 in all/);
+  assert.throws(() => lines('overlap', { sets: ['a', 'b'], rows: [{ in: ['c'], value: 1 }] }), /rows\[0\]\.in has "c"\. Known: a, b/);
+});
+
+test('ridge is highest where most values are', () => {
+  const out = lines('ridge', { items: [{ label: 'low', values: [1, 1, 1, 1, 10] }, { label: 'high', values: [1, 10, 10, 10, 10] }] });
+  assert.ok(out[0].indexOf('█') < out[1].indexOf('█'));
+  assert.match(out[0], /^low .* 1$/);
+});
+
+test('a rank with a max draws what is missing', () => {
+  assert.match(text('rank', { max: 100, items: [{ label: 'a', value: 50 }] }), /■{9,10}·{9,10}|■+·+/);
+  assert.throws(() => lines('rank', { max: 1, items: [{ label: 'a', value: 2 }] }), /items\[0\]\.value is above the max of 1/);
 });
 
 test('branches fork, cross and merge', () => {

@@ -52,6 +52,10 @@ Recipes take plain data and draw a whole message. `node TEXTCN/bin/textcn.js rec
 | --- | --- |
 | Items to keep, fix or drop | `decide` |
 | What agents or people are doing | `agents` |
+| What ran while the reader was away | `overnight` |
+| One scrape of a site | `crawl` |
+| A trip | `trip` |
+| A month of money | `budget` |
 | A pull request | `pull-request` |
 | Services that are up or down | `status` |
 | Tools or models tested on the same cases | `benchmark` |
@@ -83,7 +87,10 @@ Leave out the optional parts you have no data for. For another mix, put componen
 | Items on two scales, such as effort and value | `quadrant` |
 | What takes up the space | `treemap` |
 | Stock prices | `candles` |
-| Many measurements of the same thing | `spread` |
+| Many measurements of the same thing | `spread`, or `ridge` when they have more than one peak |
+| Where time or tokens went, parts in parts | `flame` |
+| Which groups share the same things | `overlap` |
+| Appointments and free time | `day` |
 | Events with dates | `timeline`, overlapping work `gantt`, one month `calendar` |
 | Time since or until | `timer`, `countdown` |
 | Work to do | `check`, in columns `board`, a procedure `steps` |

@@ -240,5 +240,5 @@ export const {
   flow, timeline, tree, gantt, board, stat, spec, check: checklist, diff, kpi, table, sheet, compare, matrix,
   invoice, rank, funnel, slope, bullet, score, waterfall, stack, spark, plot, meter, waffle, cells, bars,
   heatmap, activity, uptime, calendar, timer, countdown, frame,
-  panels, big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr,
+  panels, flame, day, overlap, ridge, big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr,
 } = components;

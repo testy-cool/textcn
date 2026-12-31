@@ -32,7 +32,7 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphCompare | `compare` | Yes and no as words | **columns**, **rows**, title |
 | GraphMatrix | `matrix` | Exact numbers with labels on both axes | **columns**, **rows**, title |
 | GraphInvoice | `invoice` | Parties, details, items and totals as given | **from**, **to**, **items**, **totals**, title, meta, note |
-| GraphRank | `rank` | Sorted bars with exact values, or in the given order | **items**, title, palette, order |
+| GraphRank | `rank` | Sorted bars with exact values, or in the given order | **items**, title, palette, order, max |
 | GraphFunnel | `funnel` | Bars with values and share of the first step | **steps**, title, palette |
 | GraphSlope | `slope` | Before, after and the exact difference | **items**, title, fromLabel, toLabel |
 | GraphBullet | `bullet` | Bar with a target marker. A miss never touches the marker | **items**, title |
@@ -60,6 +60,10 @@ MDXCN has no counterpart for these.
 | textcn | In text | Props |
 | --- | --- | --- |
 | `panels` | Any components in boxes, side by side in a wide message and below each other in a narrow one | **rows**, title |
+| `flame` | What a total is made of, nested parts under their whole | **label**, **value**, **children**, title, unit |
+| `day` | Appointments as long as they last, with the free time between them | **events**, title |
+| `overlap` | How many things belong to which combination of groups | **sets**, **rows**, title |
+| `ridge` | The shape of many measurements, one row per group | **items**, title, unit |
 | `big` | One number in large digits | **value**, title, label, hint |
 | `columns` | Tall columns with the value on top | **items**, title, height |
 | `quadrant` | Items placed on two scales, such as easy to hard and less to more useful | **items**, title, max, left, right, top, bottom, corners |
