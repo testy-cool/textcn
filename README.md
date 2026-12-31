@@ -28,6 +28,8 @@ $ node bin/textcn.js render data.json --mode telegram --json
 $ node bin/textcn.js render examples/recipes/workout-tracker.json --preset dashboard
 ```
 
+`node bin/textcn.js plain reply.md` turns Markdown into plain text with headings and bullets, without Markdown signs, lines or boxes.
+
 `node bin/textcn.js --help` lists every option. Bad input exits with status 2 and names the field. To type `textcn` instead of `node bin/textcn.js`, link `bin/textcn.js` into a folder on your `PATH`.
 
 ## Components of its own

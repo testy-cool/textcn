@@ -17,6 +17,7 @@ export { InputError, MIN_WIDTH, fail } from './layout.js';
 export { graphemes, width, wrap } from './text.js';
 export { PRESETS, THEMES } from './themes.js';
 export { Exact, parseJson } from './number.js';
+export { plain } from './plain.js';
 export { recipes } from './recipes.js';
 
 export const definitions = { ...content, ...structure, ...charts, ...time, ...extra };

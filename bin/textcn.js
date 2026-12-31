@@ -3,11 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { MODES, PRESETS, THEMES, InputError, definitions, parseJson, recipes, renderDocument, resolve, schema } from '../src/index.js';
+import { MODES, PRESETS, THEMES, InputError, definitions, parseJson, plain, recipes, renderDocument, resolve, schema } from '../src/index.js';
 
 const HELP = `textcn: MDXCN components as plain text for chat apps and terminals
 
 textcn render [file|-]        Render JSON from a file or standard input
+textcn plain [file|-]         Turn Markdown, such as an AI reply, into plain text
 textcn play [file]            Try every component in the terminal, with live data (needs uv)
 textcn list                   Component names
 textcn recipes                Recipe names
@@ -58,7 +59,8 @@ try {
     const file = Object.hasOwn(recipes, target) ? `recipes/${target}` : `components/${resolve(target)}`;
     if (command === 'schema') console.log(JSON.stringify(schema(target), null, 2));
     else process.stdout.write(readFileSync(new URL(`../examples/${file}.json`, import.meta.url), 'utf8'));
-  } else if (command === 'render') {
+  } else if (command === 'plain') console.log(plain(readFileSync(!target || target === '-' ? 0 : target, 'utf8')));
+  else if (command === 'render') {
     const source = readFileSync(!target || target === '-' ? 0 : target, 'utf8');
     const input = parseJson(source);
     const options = {};
