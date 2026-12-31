@@ -1,0 +1,46 @@
+Screen { background: $background; color: $foreground; }
+* { scrollbar-color: #4a4a4a; scrollbar-color-hover: #6a6a6a; scrollbar-color-active: #8a8a8a; scrollbar-background: transparent; scrollbar-background-hover: transparent; scrollbar-background-active: transparent; scrollbar-corner-color: transparent; }
+#body { height: 1fr; }
+
+#side { width: 28; padding: 1 1 0 1; }
+#search { height: 1; border: none; padding: 0 1; background: $panel; }
+#search:focus { background: #262626; }
+#list { height: 1fr; border: none; padding: 0; margin-top: 1; background: $background; background-tint: transparent; scrollbar-size-vertical: 1; }
+#list:focus { border: none; background: $background; background-tint: transparent; }
+#list > .option-list--option { padding: 0 1; color: #c4c4c4; }
+#list > .option-list--option-highlighted { background: #333333; color: $foreground; }
+#list:focus > .option-list--option-highlighted { background: $primary; color: $foreground; text-style: bold; }
+#list > .option-list--option-hover { background: #1c1c1c; }
+#list > .option-list--option-disabled { color: $foreground; }
+
+#main { width: 1fr; padding: 1 2 0 2; }
+#title { height: auto; max-height: 3; margin-bottom: 1; }
+#tools { height: auto; margin-bottom: 1; link-style: none; link-color: $foreground; link-background-hover: #333333; link-color-hover: $foreground; link-style-hover: none; }
+#status { height: auto; max-height: 4; padding: 1 0; color: #b0b0b0; }
+#status.error { color: $error; }
+
+#canvas { height: 1fr; padding: 1 2; background: #0b141a; scrollbar-background: #0b141a; scrollbar-background-hover: #0b141a; scrollbar-background-active: #0b141a; overflow-x: auto; scrollbar-size: 1 1; }
+#canvas.stale Message { opacity: 45%; }
+#single { width: auto; height: auto; }
+#messages { width: auto; height: auto; }
+Message { height: auto; padding: 1 2; margin-bottom: 1; background: #005c4b; color: #e9edef; }
+#grip { width: 3; height: 100%; content-align: center middle; color: #c4c4c4; }
+#grip:hover { color: $foreground; background: #333333; }
+#gallery { display: none; height: auto; grid-gutter: 1 2; }
+Tile { height: auto; }
+Tile:hover .name { background: $primary; }
+.name { height: 1; width: auto; padding: 0 1; text-style: bold; }
+
+.telegram #canvas { background: #0e1621; scrollbar-background: #0e1621; scrollbar-background-hover: #0e1621; scrollbar-background-active: #0e1621; }
+.telegram Message { background: #2b5278; color: #ffffff; }
+.discord #canvas { background: #313338; scrollbar-background: #313338; scrollbar-background-hover: #313338; scrollbar-background-active: #313338; scrollbar-color: #7a7d85; }
+.discord Message { background: #1e1f22; color: #dbdee1; }
+.terminal #canvas { background: #0a0a0a; scrollbar-background: #0a0a0a; scrollbar-background-hover: #0a0a0a; scrollbar-background-active: #0a0a0a; }
+.terminal Message { background: #0a0a0a; color: $foreground; }
+
+#data { width: 48; padding: 1 1 0 1; background: $surface; }
+#editor { height: 1fr; border: none; padding: 0 1; margin-top: 1; scrollbar-size: 1 1; }
+#editor:focus { border: none; }
+
+Help { align: center middle; background: #000000 60%; }
+#help { width: 64; height: auto; padding: 2 4; background: #222222; }

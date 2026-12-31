@@ -30,6 +30,17 @@ $ node bin/textcn.js render examples/recipes/workout-tracker.json --preset dashb
 
 `node bin/textcn.js --help` lists every option. Bad input exits with status 2 and names the field. To type `textcn` instead of `node bin/textcn.js`, link `bin/textcn.js` into a folder on your `PATH`.
 
+## Playground
+
+```console
+$ node bin/textcn.js play              # every component with example data
+$ node bin/textcn.js play data.json    # your own file beside the examples
+```
+
+Choose a component on the left and change its data on the right. The message in the middle is redrawn while you type. Press `1` to `4` for the app, `g` to see all eight looks at once, `r` for new numbers and `?` for all keys. `←` and `→` change the width, and so does dragging the `↔` beside the message. Your file is never changed. `y` copies the message and `c` copies the data.
+
+It needs [uv](https://docs.astral.sh/uv/), which installs [Textual](https://textual.textualize.io) on the first start. The rest of textcn still has no dependencies. The code is in `play/`, and `uv run pytest` there runs its tests.
+
 ## Library
 
 ```js

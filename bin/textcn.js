@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { MODES, PRESETS, THEMES, InputError, definitions, parseJson, recipes, renderDocument, resolve, schema } from '../src/index.js';
 
 const HELP = `textcn: MDXCN components as plain text for chat apps and terminals
 
 textcn render [file|-]        Render JSON from a file or standard input
+textcn play [file]            Try every component in the terminal, with live data (needs uv)
 textcn list                   Component names
 textcn recipes                Recipe names
 textcn schema <name>          JSON Schema of the props of a component or recipe
@@ -42,7 +45,13 @@ try {
   const [command, target, extra] = positionals;
   if (values.help || !command) process.stdout.write(HELP);
   else if (extra) throw new InputError(`Unexpected argument "${extra}"`);
-  else if (command === 'list') console.log(Object.keys(definitions).join('\n'));
+  else if (command === 'play') {
+    const project = fileURLToPath(new URL('../play', import.meta.url));
+    if (!existsSync(project)) throw new InputError('The playground is not part of this copy of textcn');
+    const { error, status } = spawnSync('uv', ['run', '--quiet', '--no-dev', '--project', project, 'textcn-play', ...(target ? [target] : [])], { stdio: 'inherit' });
+    if (error) throw new InputError(error.code === 'ENOENT' ? 'textcn play needs uv: https://docs.astral.sh/uv/' : error.message);
+    process.exitCode = status ?? 1;
+  } else if (command === 'list') console.log(Object.keys(definitions).join('\n'));
   else if (command === 'recipes') console.log(Object.keys(recipes).join('\n'));
   else if (command === 'schema' || command === 'example') {
     if (!target) throw new InputError(`${command} needs the name of a component or recipe`);
