@@ -27,6 +27,7 @@ Pass long IDs as text or whole numbers. A result with `error` names the field to
 ## With the command line
 
 `TEXTCN` below is the folder that holds `bin/textcn.js`. If this skill is still inside the project, that is two folders up from this file.
+If `textcn` is on your `PATH`, type `textcn` instead of `node TEXTCN/bin/textcn.js`.
 
 1. Pick one component from the table. One figure per message, two at most, with a sentence of plain text around it. Skip the figure when a sentence is enough.
 2. Print its working input: `node TEXTCN/bin/textcn.js example rank`. For all fields: `node TEXTCN/bin/textcn.js schema rank`.
