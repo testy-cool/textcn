@@ -16,7 +16,7 @@ Before you print a status, report, comparison, plan or list of results, look at 
 - `examples/rendered/blocks.md`: whole screens, such as agents at work, a pull request, a benchmark, a day or a budget.
 - `examples/rendered/terminal.md`: every single component, 72 columns wide.
 
-Both are in the project folder, two folders up from this file. Find the closest one by its `## name`, then draw it with your data: `textcn example NAME` prints the input to change, and `textcn render --mode terminal` draws it. Put the result in a code block in your reply. Mix parts freely. Most replies need one figure and a few plain sentences, and a short answer needs none.
+Both are in the project folder. This prints where that is: `dirname "$(dirname "$(readlink -f "$(command -v textcn)")")"`. Find the closest one by its `## name`, then draw it with your data: `textcn example NAME` prints the input to change, and `textcn render --mode terminal` draws it. Put the result in a code block in your reply. Mix parts freely. Most replies need one figure and a few plain sentences, and a short answer needs none.
 
 ## With the Hermes tools
 
