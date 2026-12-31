@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as textcn from '../src/index.js';
-import { MODES, THEMES, components, definitions, render, renderLines, resolve, schema, width } from '../src/index.js';
+import { MODES, THEMES, components, definitions, extras, render, renderLines, resolve, schema, width } from '../src/index.js';
 import { VERBATIM, assertAllText, fixtures, upstream } from './helpers.js';
 
 // Independent of src/text.js, so a broken splitter there cannot hide itself.
@@ -11,10 +11,10 @@ const graphemes = (s) => Array.from(segmenter.segment(s), (x) => x.segment);
 const slugs = Object.keys(definitions);
 const WIDTHS = [12, 16, 20, 24, 28, 32, 40, 72];
 
-test('every upstream component has a renderer, a named export and an example', () => {
+test('every component has a renderer, a named export and an example', () => {
   assert.equal(upstream.length, 47);
   const mapped = upstream.map((c) => resolve(c.slug));
-  assert.deepEqual([...mapped].sort(), [...slugs].sort());
+  assert.deepEqual([...mapped, ...extras].sort(), [...slugs].sort());
   for (const c of upstream) assert.equal(resolve(c.name === 'Graph' ? 'frame' : c.name), resolve(c.slug));
   assert.deepEqual(Object.keys(fixtures).sort(), [...slugs].sort());
   for (const slug of slugs) {
@@ -79,7 +79,7 @@ test('default output is quiet: no emoji, no frame', () => {
   for (const slug of slugs) {
     const lines = renderLines(slug, fixtures[slug]).join('\n');
     assert.doesNotMatch(lines, /\p{Emoji_Presentation}|\ufe0f/u, slug);
-    if (slug !== 'frame') assert.doesNotMatch(lines, /[┌┐┘╔╗]/, slug);
+    if (!['frame', 'treemap'].includes(slug)) assert.doesNotMatch(lines, /[┌┐┘╔╗]/, slug);
   }
   for (const glyph of Object.values(THEMES.quiet).flat()) {
     if (typeof glyph === 'string') assert.doesNotMatch(glyph, /\p{Emoji}/u, glyph);

@@ -18,7 +18,7 @@ export function dataStrings(v, key = '', out = []) {
 }
 // Components that print code or JSON. Those lines are never broken, so they may be wider than the message.
 export const VERBATIM = new Set(['terminal', 'annotate', 'endpoint', 'frame']);
-export const squash = (s) => s.replace(/[\s\u2800\u200b│|]/g, '');
+export const squash = (s) => s.replace(/[\s\u2800\u200b│|┃╎]/g, '');
 
 // Data that is drawn or reformatted instead of printed as given. Checked in accuracy.test.js.
 const REFORMATTED = { uptime: ['days'], activity: ['days'], timer: ['at', 'now'], countdown: ['to', 'now', 'done'], annotate: ['code'] };

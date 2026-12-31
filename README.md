@@ -1,6 +1,6 @@
 # textcn
 
-textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev).
+textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev) and adds 10 of its own, such as `treemap`, `sequence` and `qr`.
 
 It needs Node.js 20 or newer and has no dependencies. The Hermes plugin needs Node.js 22.13 or newer.
 
@@ -29,6 +29,23 @@ $ node bin/textcn.js render examples/recipes/workout-tracker.json --preset dashb
 ```
 
 `node bin/textcn.js --help` lists every option. Bad input exits with status 2 and names the field. To type `textcn` instead of `node bin/textcn.js`, link `bin/textcn.js` into a folder on your `PATH`.
+
+## Components of its own
+
+| Component | Draws |
+| --- | --- |
+| `big` | One number in large digits |
+| `columns` | Tall columns with the value on top |
+| `quadrant` | Items on two scales, such as easy to hard and less to more useful |
+| `treemap` | Boxes sized by their share of the whole |
+| `sequence` | Who calls whom, from top to bottom |
+| `candles` | Prices with open, high, low and close |
+| `spread` | Lowest, median and highest of many measurements |
+| `branches` | Commits and merges, like `git log --graph` |
+| `track` | Stops on a line: passed, here and ahead |
+| `qr` | A code to scan, with the link under it |
+
+When a drawing does not fit, the same data is written as a list. A QR code holds up to 271 bytes. It is drawn for a dark background. Set `"on": "light"` for a light one, or the phone sees it inverted.
 
 ## Playground
 
@@ -160,7 +177,7 @@ Hermes reads the JSON before the plugin sees it. Whole numbers arrive exactly. A
 - `docs/catalog.md`: component map, props and what was left out
 - `examples/components/`: one input per component
 - `examples/recipes/`: input for each recipe
-- `examples/rendered/`: all 47 components in each mode, theme, preset and in ASCII
+- `examples/rendered/`: all components in each mode, theme, preset and in ASCII
 - `hermes/textcn/`: the Hermes plugin
 - `skills/textcn/SKILL.md`: instructions for agents
 

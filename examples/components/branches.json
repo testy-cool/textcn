@@ -1,0 +1,32 @@
+{
+  "component": "branches",
+  "props": {
+    "title": "HISTORY",
+    "commits": [
+      {
+        "label": "Release 1.2",
+        "branch": "main"
+      },
+      {
+        "label": "Merge login",
+        "merge": "login"
+      },
+      {
+        "label": "Fix the logo",
+        "branch": "main"
+      },
+      {
+        "label": "Add password reset",
+        "branch": "login"
+      },
+      {
+        "label": "Add the login form",
+        "branch": "login"
+      },
+      {
+        "label": "First version",
+        "branch": "main"
+      }
+    ]
+  }
+}

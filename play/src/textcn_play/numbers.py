@@ -39,6 +39,8 @@ def _walk(node: object, key: str = "", top: float | None = None) -> object:
         return out
     if isinstance(node, list):
         return [_walk(v, key, top) for v in node]
+    if key in ("x", "y") and _number(node):  # a place on a scale from 0 to 10
+        return round(random.uniform(0, 10), 1)
     if key == "complete" and _number(node):  # a share, also when the example says 0 or 1
         return round(random.random(), 2)
     return _new(node, top) if key in QUANTITIES and _number(node) else node
@@ -59,6 +61,12 @@ def shuffled(source: str) -> str | None:
         if new.get("component") == "waterfall":  # the last bar is the sum of the others
             *steps, last = props["items"]
             last["value"] = sum(s["value"] for s in steps)
+        if new.get("component") == "candles":  # each day opens where the last one closed
+            price = props["candles"][0]["open"]
+            for day in props["candles"]:
+                close = max(1, price + random.randint(-7, 8))
+                day.update(open=price, close=close, high=max(price, close) + random.randint(0, 4), low=max(0, min(price, close) - random.randint(0, 4)))
+                price = close
     return None if new == old else json.dumps(new, indent=2, ensure_ascii=False) + "\n"
 
 

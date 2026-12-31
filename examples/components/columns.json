@@ -1,0 +1,28 @@
+{
+  "component": "columns",
+  "props": {
+    "title": "READS PER DAY",
+    "items": [
+      {
+        "label": "Mon",
+        "value": 12
+      },
+      {
+        "label": "Tue",
+        "value": 19
+      },
+      {
+        "label": "Wed",
+        "value": 8
+      },
+      {
+        "label": "Thu",
+        "value": 27
+      },
+      {
+        "label": "Fri",
+        "value": 22
+      }
+    ]
+  }
+}

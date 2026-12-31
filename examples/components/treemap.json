@@ -1,0 +1,33 @@
+{
+  "component": "treemap",
+  "props": {
+    "title": "DISK",
+    "unit": "GB",
+    "items": [
+      {
+        "label": "Videos",
+        "value": 212
+      },
+      {
+        "label": "Docker",
+        "value": 96
+      },
+      {
+        "label": "Projects",
+        "value": 74
+      },
+      {
+        "label": "Photos",
+        "value": 41
+      },
+      {
+        "label": "Cache",
+        "value": 28
+      },
+      {
+        "label": "Mail",
+        "value": 9
+      }
+    ]
+  }
+}

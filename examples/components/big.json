@@ -1,0 +1,9 @@
+{
+  "component": "big",
+  "props": {
+    "title": "READS",
+    "value": 12400,
+    "label": "this week",
+    "hint": "+18%"
+  }
+}

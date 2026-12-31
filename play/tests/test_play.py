@@ -154,7 +154,7 @@ async def test_search_and_escape():
         assert app.name_ == "gantt" and [o.id for o in view.options if o.id] == ["gantt"]
         await pilot.press("enter", "escape")
         await pilot.pause(WAIT)
-        assert len([o for o in view.options if o.id]) == 49 and app.name_ == "gantt" and app.focused is view
+        assert len([o for o in view.options if o.id]) == 59 and app.name_ == "gantt" and app.focused is view
 
 
 async def test_copy_has_the_fence(monkeypatch):

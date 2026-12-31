@@ -1,0 +1,30 @@
+{
+  "component": "sequence",
+  "props": {
+    "title": "LOGIN",
+    "steps": [
+      {
+        "from": "App",
+        "to": "API",
+        "label": "sign in"
+      },
+      {
+        "from": "API",
+        "to": "DB",
+        "label": "find user"
+      },
+      {
+        "from": "DB",
+        "to": "API",
+        "label": "user 42",
+        "reply": true
+      },
+      {
+        "from": "API",
+        "to": "App",
+        "label": "token",
+        "reply": true
+      }
+    ]
+  }
+}

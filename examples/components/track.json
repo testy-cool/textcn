@@ -1,0 +1,28 @@
+{
+  "component": "track",
+  "props": {
+    "title": "ORDER 1042",
+    "stops": [
+      {
+        "label": "Ordered",
+        "state": "done",
+        "note": "Mon"
+      },
+      {
+        "label": "Packed",
+        "state": "done",
+        "note": "Tue"
+      },
+      {
+        "label": "On the way",
+        "state": "now",
+        "note": "today"
+      },
+      {
+        "label": "Delivered",
+        "state": "next",
+        "note": "Fri"
+      }
+    ]
+  }
+}

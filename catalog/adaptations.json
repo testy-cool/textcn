@@ -45,5 +45,15 @@
   "calendar": "Month grid with star, bracket or circled marks and the labels below. One row per weekday under 21 columns",
   "timer": "Snapshot with its start and the time it was taken",
   "countdown": "Snapshot with its end and the time it was taken",
-  "frame": "Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns, and always around code"
+  "frame": "Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns, and always around code",
+  "big": "One number in large digits",
+  "columns": "Tall columns with the value on top",
+  "quadrant": "Items placed on two scales, such as easy to hard and less to more useful",
+  "treemap": "Boxes sized by their share of the whole",
+  "sequence": "Who calls whom, from top to bottom",
+  "candles": "Prices with open, high, low and close",
+  "spread": "Lowest, median and highest of many measurements",
+  "branches": "Commits and merges, newest first, like git log --graph",
+  "track": "Stops on a line: passed, here and ahead",
+  "qr": "A code to scan with a phone, with the link under it"
 }

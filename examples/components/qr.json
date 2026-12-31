@@ -1,0 +1,8 @@
+{
+  "component": "qr",
+  "props": {
+    "title": "SCAN ME",
+    "text": "https://mdxcn.dev",
+    "caption": "Opens the MDXCN docs"
+  }
+}

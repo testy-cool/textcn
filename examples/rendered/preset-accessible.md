@@ -814,3 +814,160 @@ until launch
 Ends   2027-01-01 00:00 UTC
 As of  2026-12-29 18:00 UTC
 ```
+
+## big
+
+```
+READS
+
+12,400
+this week  +18%
+```
+
+## columns
+
+```
+READS PER DAY
+
+Mon  12
+Tue  19
+Wed  8
+Thu  27
+Fri  22
+```
+
+## quadrant
+
+```
+WHAT TO BUILD
+
+x: 0 easy to 10 hard
+y: 0 less useful to 10
+useful
+
+DO NOW
+  Search (x 2, y 9)
+  Export to CSV (x 4, y 6.5)
+
+PLAN
+  Offline sync (x 8, y 8)
+
+MAYBE
+  Dark mode (x 1.5, y 4)
+
+SKIP
+  Plugin store (x 9, y 2)
+```
+
+## treemap
+
+```
+DISK
+
+Videos    212 GB  46.1%
+Docker    96 GB  20.9%
+Projects  74 GB  16.1%
+Photos    41 GB  8.9%
+Cache     28 GB  6.1%
+Mail      9 GB  2%
+```
+
+## sequence
+
+```
+LOGIN
+
+1. App then API
+   sign in
+2. API then DB
+   find user
+3. DB then API
+   user 42
+4. API then App
+   token
+```
+
+## candles
+
+```
+ACME
+
+1: open 100, high 104, low
+98, close 103
+2: open 103, high 107, low
+102, close 106
+3: open 106, high 108, low
+101, close 102
+4: open 102, high 103, low
+96, close 97
+5: open 97, high 101, low
+95, close 100
+6: open 100, high 106, low
+99, close 105
+7: open 105, high 112, low
+104, close 111
+8: open 111, high 115, low
+109, close 110
+9: open 110, high 114, low
+108, close 113
+10: open 113, high 119, low
+112, close 118
+
+1 Dec to 12 Dec
+
+Open 100  high 119  low 95
+last 118  +18 (+18%)
+```
+
+## spread
+
+```
+RESPONSE TIME
+
+Median
+HTTP     160 ms
+Browser  600 ms
+Cached   31 ms
+
+Lowest to highest
+HTTP     120 to 340 ms
+Browser  410 to 980 ms
+Cached   20 to 90 ms
+```
+
+## branches
+
+```
+HISTORY
+
+- Release 1.2 (main)
+- Merge login, merges login
+- Fix the logo
+- Add password reset (login)
+- Add the login form
+- First version
+```
+
+## track
+
+```
+ORDER 1042
+
+Done: Ordered
+      Mon
+Done: Packed
+      Tue
+Now: On the way
+     today
+Next: Delivered
+      Fri
+```
+
+## qr
+
+```
+SCAN ME
+
+https://mdxcn.dev
+Opens the MDXCN docs
+```

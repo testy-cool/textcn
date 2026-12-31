@@ -760,3 +760,178 @@ until launch
 Ends   2027-01-01 00:00 UTC
 As of  2026-12-29 18:00 UTC
 ```
+
+## big
+
+```
+READS
+
+▀█  ▀▀█   █ █ █▀█ █▀█
+ █  █▀▀   ▀▀█ █ █ █ █
+▀▀▀ ▀▀▀ █   ▀ ▀▀▀ ▀▀▀
+
+this week  +18%
+```
+
+## columns
+
+```
+READS PER DAY
+
+Mon  12
+Tue  19
+Wed   8
+Thu  27
+Fri  22
+```
+
+## quadrant
+
+```
+WHAT TO BUILD
+
+          useful
+DO NOW 1     │         PLAN
+             │       3
+             │
+          4  │
+             │
+─────────────┼─────────────
+   2         │
+             │
+             │          5
+             │
+MAYBE        │         SKIP
+        less useful
+easy                   hard
+
+1  Search
+2  Dark mode
+3  Offline sync
+4  Export to CSV
+5  Plugin store
+```
+
+## treemap
+
+```
+DISK
+
+Videos    212 GB  46.1%
+Docker    96 GB  20.9%
+Projects  74 GB  16.1%
+Photos    41 GB  8.9%
+Cache     28 GB  6.1%
+Mail      9 GB  2%
+```
+
+## sequence
+
+```
+LOGIN
+
+App        API          DB
+ │          │            │
+ │ sign in  │            │
+ ├─────────►│            │
+ │          │ find user  │
+ │          ├───────────►│
+ │          │ user 42    │
+ │          │◄╌╌╌╌╌╌╌╌╌╌╌┤
+ │ token    │            │
+ │◄╌╌╌╌╌╌╌╌╌┤            │
+ │          │            │
+```
+
+## candles
+
+```
+ACME
+
+119 ┤                   █
+    │               │   █
+    │             │ │ █ █
+    │             █ ▒ █
+    │   █ ▒     │ █   │
+    │ █ █ ▒ │   █ █
+    │ █ │ ▒ ▒ █ █
+    │ │     ▒ █ │
+ 95 ┤       │ │
+1 Dec to 12 Dec
+
+█ up  ▒ down
+Open 100  high 119  low 95
+last 118  +18 (+18%)
+```
+
+## spread
+
+```
+RESPONSE TIME
+
+Median
+HTTP     160 ms
+Browser  600 ms
+Cached    31 ms
+
+Lowest to highest
+HTTP     120 to 340 ms
+Browser  410 to 980 ms
+Cached   20 to 90 ms
+```
+
+## branches
+
+```
+HISTORY
+
+●    Release 1.2 (main)
+●─╮  Merge login
+● │  Fix the logo
+│ ●  Add password reset
+│ │  (login)
+│ ●  Add the login form
+├─╯
+●    First version
+```
+
+## track
+
+```
+ORDER 1042
+
+●  Ordered
+┃  Mon
+┃
+●  Packed
+┃  Tue
+┃
+◉  On the way
+╎  today
+╎
+○  Delivered
+   Fri
+```
+
+## qr
+
+```
+SCAN ME
+
+█████████████████████████
+██ ▄▄▄▄▄ █▄▀████ ▄▄▄▄▄ ██
+██ █   █ █ ▄ ▀▀█ █   █ ██
+██ █▄▄▄█ █▄▄█ ▄█ █▄▄▄█ ██
+██▄▄▄▄▄▄▄█▄█▄▀ █▄▄▄▄▄▄▄██
+██▄  ▄██▄█ █▄▄▄ ▀▀   ▀ ██
+██ █▀  █▄  █▄▄▀▄█▀█ █ ▄██
+███▄█▄▄█▄█▀▄▄ ▀▀▄█ ▄██▄██
+██ ▄▄▄▄▄ ██▄█ █▀█▀ ▀▀▀███
+██ █   █ █▀██▄▀██▀▄█▄█▄██
+██ █▄▄▄█ █ ▀  ▄▀▀ ▀█▄█▀██
+██▄▄▄▄▄▄▄█▄▄██▄█▄█▄▄▄████
+▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+
+https://mdxcn.dev
+Opens the MDXCN docs
+```

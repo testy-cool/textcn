@@ -1,0 +1,45 @@
+{
+  "component": "spread",
+  "props": {
+    "title": "RESPONSE TIME",
+    "unit": "ms",
+    "items": [
+      {
+        "label": "HTTP",
+        "values": [
+          120,
+          135,
+          150,
+          160,
+          180,
+          210,
+          340
+        ]
+      },
+      {
+        "label": "Browser",
+        "values": [
+          410,
+          480,
+          520,
+          600,
+          640,
+          790,
+          980
+        ]
+      },
+      {
+        "label": "Cached",
+        "values": [
+          20,
+          24,
+          25,
+          31,
+          38,
+          44,
+          90
+        ]
+      }
+    ]
+  }
+}

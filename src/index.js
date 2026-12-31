@@ -3,6 +3,7 @@
 // Copyright (c) 2026 Keshav Bagaade. Full text in ../LICENSE.
 import { charts } from './charts.js';
 import { content } from './content.js';
+import { extra } from './extra.js';
 import { InputError, MIN_WIDTH, fail, spaced } from './layout.js';
 import { Exact, jsonText, settle, unsafe } from './number.js';
 import { recipes } from './recipes.js';
@@ -18,7 +19,9 @@ export { PRESETS, THEMES } from './themes.js';
 export { Exact, parseJson } from './number.js';
 export { recipes } from './recipes.js';
 
-export const definitions = { ...content, ...structure, ...charts, ...time };
+export const definitions = { ...content, ...structure, ...charts, ...time, ...extra };
+/** Components that MDXCN does not have. */
+export const extras = Object.keys(extra);
 
 /** width: default columns. limit: longest message, in UTF-16 units. */
 export const MODES = {
@@ -237,4 +240,5 @@ export const {
   flow, timeline, tree, gantt, board, stat, spec, check: checklist, diff, kpi, table, sheet, compare, matrix,
   invoice, rank, funnel, slope, bullet, score, waterfall, stack, spark, plot, meter, waffle, cells, bars,
   heatmap, activity, uptime, calendar, timer, countdown, frame,
+  big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr,
 } = components;

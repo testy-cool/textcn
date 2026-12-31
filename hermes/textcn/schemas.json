@@ -46,7 +46,17 @@
     "gantt",
     "calendar",
     "timer",
-    "countdown"
+    "countdown",
+    "big",
+    "columns",
+    "quadrant",
+    "treemap",
+    "sequence",
+    "candles",
+    "spread",
+    "branches",
+    "track",
+    "qr"
   ],
   "recipes": {
     "workout-tracker": {

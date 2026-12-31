@@ -53,6 +53,23 @@ Required props are bold. `textcn schema <name>` prints the full shape and `textc
 | GraphCountdown | `countdown` | Snapshot with its end and the time it was taken | **to**, title, now, done, caption |
 | Graph | `frame` | Optional rule or box around text or another component. A box around a component becomes a rule below 16 columns, and always around code | title, text, child, frame |
 
+## Added by textcn
+
+MDXCN has no counterpart for these.
+
+| textcn | In text | Props |
+| --- | --- | --- |
+| `big` | One number in large digits | **value**, title, label, hint |
+| `columns` | Tall columns with the value on top | **items**, title, height |
+| `quadrant` | Items placed on two scales, such as easy to hard and less to more useful | **items**, title, max, left, right, top, bottom, corners |
+| `treemap` | Boxes sized by their share of the whole | **items**, title, unit, height |
+| `sequence` | Who calls whom, from top to bottom | **steps**, title, actors |
+| `candles` | Prices with open, high, low and close | **candles**, title, labels, height |
+| `spread` | Lowest, median and highest of many measurements | **items**, title, unit |
+| `branches` | Commits and merges, newest first, like git log --graph | **commits**, title |
+| `track` | Stops on a line: passed, here and ahead | **stops**, title |
+| `qr` | A code to scan with a phone, with the link under it | **text**, title, caption, on |
+
 ## Left out because it is not text
 
 - React, MDX, Comark and Knap wrappers, and the shadcn installer.

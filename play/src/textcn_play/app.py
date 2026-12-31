@@ -27,6 +27,7 @@ from .engine import Engine
 from .numbers import between, shuffled
 
 GROUPS = {
+    "New": ["big", "columns", "quadrant", "treemap", "sequence", "candles", "spread", "branches", "track", "qr"],
     "Recipes": ["decide", "workout-tracker"],
     "Compare numbers": ["rank", "bars", "slope", "bullet", "stack", "waffle", "meter", "score", "funnel", "waterfall"],
     "Over time": ["plot", "spark", "heatmap", "activity", "uptime", "cells"],
@@ -257,7 +258,7 @@ class Play(App):
             self.redraw()
 
     def place_data(self) -> None:
-        room = self.size.width >= 150
+        room = self.size.width >= 164  # a terminal message of 72 columns still fits beside it
         self.query_one("#data").display = room if self.data_choice is None else self.data_choice
 
     def fill(self, query: str) -> None:

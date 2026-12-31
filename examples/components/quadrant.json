@@ -1,0 +1,43 @@
+{
+  "component": "quadrant",
+  "props": {
+    "title": "WHAT TO BUILD",
+    "left": "easy",
+    "right": "hard",
+    "top": "useful",
+    "bottom": "less useful",
+    "corners": {
+      "topLeft": "DO NOW",
+      "topRight": "PLAN",
+      "bottomLeft": "MAYBE",
+      "bottomRight": "SKIP"
+    },
+    "items": [
+      {
+        "label": "Search",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "label": "Dark mode",
+        "x": 1.5,
+        "y": 4
+      },
+      {
+        "label": "Offline sync",
+        "x": 8,
+        "y": 8
+      },
+      {
+        "label": "Export to CSV",
+        "x": 4,
+        "y": 6.5
+      },
+      {
+        "label": "Plugin store",
+        "x": 9,
+        "y": 2
+      }
+    ]
+  }
+}

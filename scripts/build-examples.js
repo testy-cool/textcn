@@ -1,6 +1,6 @@
 // Writes examples/rendered/*.md and docs/catalog.md from the example inputs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { MAX_WIDTH, MIN_WIDTH, MODES, PRESETS, definitions, recipes, render, renderDocument, resolve, schema } from '../src/index.js';
+import { MAX_WIDTH, MIN_WIDTH, MODES, PRESETS, definitions, extras, recipes, render, renderDocument, resolve, schema } from '../src/index.js';
 
 const root = new URL('../', import.meta.url);
 const json = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -32,12 +32,12 @@ save('examples/rendered/narrow-ids.md', `# Long IDs at 12 columns\n\n${renderDoc
 save('examples/rendered/demo.md', `# demo.json for WhatsApp\n\n${renderDocument(json('examples/demo.json')).join('\n\n')}`);
 
 const notes = json('catalog/adaptations.json');
-const rows = json('catalog/mdxcn-components.json').components.map((c) => {
-  const slug = resolve(c.slug);
+const row = (slug) => {
   const { required, properties } = schema(slug);
   const fields = Object.keys(properties).map((k) => (required.includes(k) ? `**${k}**` : k)).join(', ');
-  return `| ${c.name} | \`${slug}\` | ${notes[slug]} | ${fields} |`;
-});
+  return `| \`${slug}\` | ${notes[slug]} | ${fields} |`;
+};
+const rows = json('catalog/mdxcn-components.json').components.map((c) => `| ${c.name} ${row(resolve(c.slug))}`);
 save('docs/catalog.md', `# Component map
 
 All ${rows.length} entries of the MDXCN catalog, read on 2026-12-29, have a text renderer. No component is excluded.
@@ -46,6 +46,14 @@ Required props are bold. \`textcn schema <name>\` prints the full shape and \`te
 | MDXCN | textcn | In text | Props |
 | --- | --- | --- | --- |
 ${rows.join('\n')}
+
+## Added by textcn
+
+MDXCN has no counterpart for these.
+
+| textcn | In text | Props |
+| --- | --- | --- |
+${extras.map(row).join('\n')}
 
 ## Left out because it is not text
 

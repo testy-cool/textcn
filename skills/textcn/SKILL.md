@@ -63,10 +63,20 @@ Recipes: `node TEXTCN/bin/textcn.js example workout-tracker` prints the input of
 | A series over time | `plot`, without an axis `spark` |
 | Intensity in a grid | `heatmap`, by day `activity`, on or off `cells` |
 | Service status per day | `uptime` |
+| One number to notice | `big` |
+| A few values side by side | `columns` |
+| Items on two scales, such as effort and value | `quadrant` |
+| What takes up the space | `treemap` |
+| Stock prices | `candles` |
+| Many measurements of the same thing | `spread` |
 | Events with dates | `timeline`, overlapping work `gantt`, one month `calendar` |
 | Time since or until | `timer`, `countdown` |
 | Work to do | `check`, in columns `board`, a procedure `steps` |
 | A process or hierarchy | `flow`, `tree` |
+| Messages between systems | `sequence` |
+| Commits and merges | `branches` |
+| How far along something is | `track` |
+| A link to open on a phone | `qr`, only for a terminal or Discord |
 | Many items to keep, fix or drop | the recipe `decide`: groups in plain capitals, notes of a few words, one question |
 | A choice and its reasons | `decision` |
 | Release notes | `changelog` |
