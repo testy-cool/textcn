@@ -1,0 +1,47 @@
+{
+  "recipe": "agents",
+  "props": {
+    "title": "AGENTS AT 14:20",
+    "agents": [
+      {
+        "name": "Login fix",
+        "task": "Should old sessions be signed out?",
+        "state": "needs you",
+        "time": "waiting 12 min"
+      },
+      {
+        "name": "Search page",
+        "task": "Adding filters by date",
+        "state": "working",
+        "time": "6 min"
+      },
+      {
+        "name": "Docs",
+        "task": "Rewriting the start guide",
+        "state": "working",
+        "time": "21 min"
+      },
+      {
+        "name": "Import",
+        "task": "Reads 40,000 rows in 3 seconds",
+        "state": "done"
+      },
+      {
+        "name": "Tests",
+        "task": "All 212 pass",
+        "state": "done"
+      }
+    ],
+    "limits": [
+      {
+        "label": "Claude",
+        "used": 0.56
+      },
+      {
+        "label": "GPT",
+        "used": 0.43
+      }
+    ],
+    "question": "Sign out old sessions?  yes / no"
+  }
+}

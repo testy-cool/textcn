@@ -49,6 +49,12 @@ function nest(draw, w, by = 2) {
 export const spaced = (groups) =>
   groups.filter((g) => g.length).flatMap((g, i) => (i ? ['', ...g] : g));
 
+/** A title with a line behind it, up to column w. */
+export function heading(name, w, c) {
+  const left = w - width(name) - 1;
+  return left >= 3 && c.g.rule ? [`${name} ${c.g.rule.repeat(left)}`] : wrap(name, w);
+}
+
 /** Prefix, then text that hangs under its own first column. */
 export function hang(prefix, text, w) {
   const pw = width(prefix);

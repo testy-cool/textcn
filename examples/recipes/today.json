@@ -1,0 +1,50 @@
+{
+  "recipe": "today",
+  "props": {
+    "title": "WEDNESDAY, 31 DECEMBER",
+    "numbers": [
+      {
+        "label": "MEETINGS",
+        "value": 2
+      },
+      {
+        "label": "UNREAD",
+        "value": 14
+      },
+      {
+        "label": "STEPS",
+        "value": 6200
+      }
+    ],
+    "plan": [
+      {
+        "date": "09:30",
+        "label": "Dentist",
+        "state": "done"
+      },
+      {
+        "date": "14:00",
+        "label": "Call with Ana",
+        "state": "now",
+        "note": "Bring the price list"
+      },
+      {
+        "date": "20:00",
+        "label": "Dinner",
+        "state": "next"
+      }
+    ],
+    "tasks": [
+      {
+        "label": "Send the invoice",
+        "done": true
+      },
+      {
+        "label": "Buy sparklers"
+      },
+      {
+        "label": "Back up the laptop"
+      }
+    ]
+  }
+}

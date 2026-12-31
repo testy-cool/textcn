@@ -25,6 +25,8 @@ async def start(pilot, name: str) -> Play:
     await pilot.pause(WAIT)
     view = app.query_one(OptionList)
     view.highlighted = view.get_option_index(name)
+    if app.mode == "terminal":
+        await pilot.press("1")
     await pilot.pause(WAIT)
     return app
 
@@ -154,7 +156,7 @@ async def test_search_and_escape():
         assert app.name_ == "gantt" and [o.id for o in view.options if o.id] == ["gantt"]
         await pilot.press("enter", "escape")
         await pilot.pause(WAIT)
-        assert len([o for o in view.options if o.id]) == 59 and app.name_ == "gantt" and app.focused is view
+        assert len([o for o in view.options if o.id]) == 68 and app.name_ == "gantt" and app.focused is view
 
 
 async def test_copy_has_the_fence(monkeypatch):
@@ -187,3 +189,12 @@ async def test_tour_moves_on(monkeypatch):
         await pilot.pause(0.5)
         assert app.name_ in GROUPS["Compare numbers"][1:]
         await pilot.press("t")
+
+
+async def test_starts_with_a_block_side_by_side_when_there_is_room():
+    async with Play().run_test(size=(170, 44)) as pilot:
+        await pilot.pause(1)
+        assert pilot.app.mode == "terminal" and pilot.app.name_ == "agents" and "╮ ╭" in shown(pilot.app)
+    async with Play().run_test(size=(100, 30)) as pilot:
+        await pilot.pause(1)
+        assert pilot.app.mode == "whatsapp" and "╭" not in shown(pilot.app)

@@ -1,0 +1,37 @@
+{
+  "recipe": "status",
+  "props": {
+    "title": "SERVICES",
+    "services": [
+      {
+        "label": "Website",
+        "days": "ok*30"
+      },
+      {
+        "label": "API",
+        "days": "ok*18 down ok*4 degraded*2 ok*5"
+      },
+      {
+        "label": "Search",
+        "days": "none*10 ok*19 degraded"
+      },
+      {
+        "label": "Backups",
+        "days": "ok*30"
+      }
+    ],
+    "incidents": [
+      {
+        "date": "19 Dec",
+        "label": "API down for 40 minutes",
+        "state": "done",
+        "note": "The disk was full"
+      },
+      {
+        "date": "today",
+        "label": "Search answers slowly",
+        "state": "now"
+      }
+    ]
+  }
+}

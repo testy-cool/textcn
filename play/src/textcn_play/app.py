@@ -27,8 +27,8 @@ from .engine import Engine
 from .numbers import between, shuffled
 
 GROUPS = {
-    "New": ["big", "columns", "quadrant", "treemap", "sequence", "candles", "spread", "branches", "track", "qr"],
-    "Recipes": ["decide", "workout-tracker"],
+    "Blocks": ["agents", "pull-request", "status", "benchmark", "stock", "today", "release", "machine", "decide", "workout-tracker"],
+    "New": ["panels", "big", "columns", "quadrant", "treemap", "sequence", "candles", "spread", "branches", "track", "qr"],
     "Compare numbers": ["rank", "bars", "slope", "bullet", "stack", "waffle", "meter", "score", "funnel", "waterfall"],
     "Over time": ["plot", "spark", "heatmap", "activity", "uptime", "cells"],
     "Dates": ["timeline", "gantt", "calendar", "timer", "countdown"],
@@ -247,6 +247,9 @@ class Play(App):
         self.sources = {name: i["source"] for name, i in self.items.items()}
         self.fill("")
         self.query_one(Components).focus()
+        # Blocks show their parts side by side in a terminal message, so start there when it fits.
+        if self.size.width >= 118:
+            self.action_mode("terminal")
         self.pump()
 
     async def on_unmount(self) -> None:

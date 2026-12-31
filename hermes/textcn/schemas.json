@@ -47,6 +47,7 @@
     "calendar",
     "timer",
     "countdown",
+    "panels",
     "big",
     "columns",
     "quadrant",
@@ -270,6 +271,672 @@
         },
         "required": [
           "groups"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "agents": {
+      "description": "What a group of agents or people is doing: who waits for you, who works, what is done. Also how much of each limit is used.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "task": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "needs you",
+                    "working",
+                    "done",
+                    "idle"
+                  ]
+                },
+                "time": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "task",
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "used": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "label",
+                "used"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "agents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pull-request": {
+      "description": "A pull request on one screen: what it does, its checks, the files it changes and what you have to decide.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "wait"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "added": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "removed": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "added",
+                "removed"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "number",
+          "branch"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "description": "Whether services are up: one line per service with its last days, then what went wrong.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "days": {
+                  "type": "string",
+                  "description": "Oldest first, such as \"ok*20 down ok*9\""
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "incidents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "done",
+                    "now",
+                    "next"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "services"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "benchmark": {
+      "description": "Tools or models tested on the same cases: the best one, how many cases each passed, how long they took and what they cost.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Number of cases"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "passed": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "times": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                "cost": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of times, such as ms"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "total",
+          "tools"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stock": {
+      "description": "One stock: the last price, its change, the candles, key facts and news.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Symbol or name"
+          },
+          "candles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "open": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "low": {
+                  "type": "number"
+                },
+                "close": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "open",
+                "high",
+                "low",
+                "close"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "minItems": 1
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "news": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "title",
+          "candles"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "today": {
+      "description": "A day at a glance: a few numbers, what is planned at what time, and what is still to do.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "hint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "plan": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "Time, such as 09:30"
+                },
+                "state": {
+                  "enum": [
+                    "done",
+                    "now",
+                    "next"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "release": {
+      "description": "A new version: its number, what was added, changed and fixed, and the commits behind it.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "hint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "commits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "branch": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "merge": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "machine": {
+      "description": "One computer: processor and memory now, what fills the disk, and what uses the most.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "cpu": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "description": "Percent, oldest first"
+          },
+          "memory": {
+            "type": "object",
+            "properties": {
+              "used": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "used",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of memory and disk. Default GB"
+          },
+          "disk": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Programs and their percent of the processor"
+          }
+        },
+        "required": [
+          "cpu",
+          "memory"
         ],
         "additionalProperties": false
       }

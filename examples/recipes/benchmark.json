@@ -1,0 +1,50 @@
+{
+  "recipe": "benchmark",
+  "props": {
+    "title": "SCRAPERS ON 150 PAGES",
+    "total": 150,
+    "unit": "ms",
+    "tools": [
+      {
+        "label": "Tool A",
+        "passed": 131,
+        "times": [
+          320,
+          410,
+          450,
+          520,
+          610,
+          900
+        ],
+        "cost": "$0.40"
+      },
+      {
+        "label": "Tool B",
+        "passed": 96,
+        "times": [
+          90,
+          110,
+          120,
+          140,
+          180,
+          260
+        ],
+        "cost": "free"
+      },
+      {
+        "label": "Tool C",
+        "passed": 58,
+        "times": [
+          700,
+          820,
+          990,
+          1100,
+          1300,
+          1900
+        ],
+        "cost": "free"
+      }
+    ],
+    "note": "Made-up numbers. Each page counts once."
+  }
+}

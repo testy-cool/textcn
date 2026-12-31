@@ -1,0 +1,57 @@
+{
+  "component": "panels",
+  "props": {
+    "title": "SHOP",
+    "rows": [
+      [
+        {
+          "title": "ORDERS",
+          "component": "big",
+          "props": {
+            "value": 128,
+            "label": "today"
+          }
+        },
+        {
+          "title": "OPEN",
+          "component": "big",
+          "props": {
+            "value": 9,
+            "label": "to pack"
+          }
+        }
+      ],
+      [
+        {
+          "title": "BY COUNTRY",
+          "span": 3,
+          "component": "rank",
+          "props": {
+            "items": [
+              {
+                "label": "Romania",
+                "value": 71
+              },
+              {
+                "label": "Germany",
+                "value": 38
+              },
+              {
+                "label": "Spain",
+                "value": 19
+              }
+            ]
+          }
+        },
+        {
+          "title": "NEXT",
+          "span": 2,
+          "list": [
+            "Pack the 9 open orders",
+            "Reply to Ana"
+          ]
+        }
+      ]
+    ]
+  }
+}

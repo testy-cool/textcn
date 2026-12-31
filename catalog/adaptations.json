@@ -55,5 +55,6 @@
   "spread": "Lowest, median and highest of many measurements",
   "branches": "Commits and merges, newest first, like git log --graph",
   "track": "Stops on a line: passed, here and ahead",
-  "qr": "A code to scan with a phone, with the link under it"
+  "qr": "A code to scan with a phone, with the link under it",
+  "panels": "Any components in boxes, side by side in a wide message and below each other in a narrow one"
 }

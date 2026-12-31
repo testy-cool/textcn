@@ -713,6 +713,35 @@ Ends   2027-01-01 00:00 UTC
 As of  2026-12-29 18:00 UTC
 ```
 
+## panels
+
+```
+SHOP
+
+ORDERS ─────────────────────
+▀█  ▀▀█ █▀█
+ █  █▀▀ █▀█
+▀▀▀ ▀▀▀ ▀▀▀
+
+today
+
+OPEN ───────────────────────
+█▀█
+▀▀█
+▀▀▀
+
+to pack
+
+BY COUNTRY ─────────────────
+Romania  ███████████████  71
+Germany  ████████         38
+Spain    ████             19
+
+NEXT ───────────────────────
+• Pack the 9 open orders
+• Reply to Ana
+```
+
 ## big
 
 ```

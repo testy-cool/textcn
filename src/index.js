@@ -127,7 +127,7 @@ function draw(name, input, c) {
 function drawRecipe(name, input, c) {
   const recipe = pick(recipes, name, 'recipe');
   const props = validated(name, recipe.schema, input);
-  const body = spaced(recipe.compose(props, c).map((b) => b.lines ?? draw(b.component, b.props, { ...c, section: true })));
+  const body = spaced(recipe.compose(props, c).filter(Boolean).map((b) => b.lines ?? draw(b.component, b.props, { ...c, section: true })));
   return props.title ? [...wrap(props.title, c.w), '', ...body] : body;
 }
 
@@ -240,5 +240,5 @@ export const {
   flow, timeline, tree, gantt, board, stat, spec, check: checklist, diff, kpi, table, sheet, compare, matrix,
   invoice, rank, funnel, slope, bullet, score, waterfall, stack, spark, plot, meter, waffle, cells, bars,
   heatmap, activity, uptime, calendar, timer, countdown, frame,
-  big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr,
+  panels, big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr,
 } = components;

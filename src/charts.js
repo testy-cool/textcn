@@ -340,17 +340,22 @@ const heatmap = {
   },
 };
 
-const STATES = { ok: 'up', degraded: 'slow', down: 'down', none: 'unknown' };
+export const STATES = { ok: 'up', degraded: 'slow', down: 'down', none: 'unknown' };
+/** "ok*20 down" as a list of 21 states. */
+export function parseDays(raw, path) {
+  const days = [raw].flat().flatMap((s) => s.split(/[\s,]+/).filter(Boolean)).flatMap((token) => {
+    const [, name, n = '1'] = token.match(/^([a-z]+)(?:\*(\d{1,4}))?$/) ?? [];
+    if (!Object.hasOwn(STATES, name ?? '')) fail(`${path} has "${token}". Use ok, degraded, down or none, with *N to repeat`);
+    return new Array(Number(n)).fill(name);
+  });
+  if (!days.length) fail(`${path} is empty`);
+  if (days.length > 3660) fail(`${path} has ${days.length} days, the limit is 3,660`);
+  return days;
+}
 const uptime = {
   schema: obj({ days: either(str, list(str)) }, { ...title, from: text, to: text }),
   render: ({ days: raw, from, to }, c) => {
-    const days = [raw].flat().flatMap((s) => s.split(/[\s,]+/).filter(Boolean)).flatMap((token) => {
-      const [, name, n = '1'] = token.match(/^([a-z]+)(?:\*(\d{1,4}))?$/) ?? [];
-      if (!Object.hasOwn(STATES, name ?? '')) fail(`uptime.days has "${token}". Use ok, degraded, down or none, with *N to repeat`);
-      return new Array(Number(n)).fill(name);
-    });
-    if (!days.length) fail('uptime.days is empty');
-    if (days.length > 3660) fail(`uptime.days has ${days.length} days, the limit is 3,660`);
+    const days = parseDays(raw, 'uptime.days');
     const count = (s) => days.filter((d) => d === s).length;
     const known = days.length - count('none');
     const per = Math.max(1, Math.min(30, cellsIn(c.w, c.g.up)));

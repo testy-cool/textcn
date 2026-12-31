@@ -59,6 +59,7 @@ MDXCN has no counterpart for these.
 
 | textcn | In text | Props |
 | --- | --- | --- |
+| `panels` | Any components in boxes, side by side in a wide message and below each other in a narrow one | **rows**, title |
 | `big` | One number in large digits | **value**, title, label, hint |
 | `columns` | Tall columns with the value on top | **items**, title, height |
 | `quadrant` | Items placed on two scales, such as easy to hard and less to more useful | **items**, title, max, left, right, top, bottom, corners |

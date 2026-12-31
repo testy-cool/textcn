@@ -1,7 +1,7 @@
 // Components of textcn itself. MDXCN has no counterpart for these.
 import { bool, list, num, obj, oneOf, pos, str, text } from './schema.js';
-import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
-import { barRows, calc, chunk, compare, fail, facts, fmt, hang, least, most, pairs, pct, ratio, show, spaced, subtract, signed, sum } from './layout.js';
+import { clean, maxWidth, padEnd, padStart, width, wrap } from './text.js';
+import { MIN_WIDTH, barRows, calc, chunk, compare, fail, facts, fmt, hang, heading, least, most, pairs, pct, ratio, show, spaced, subtract, signed, sum } from './layout.js';
 import { qr as encode } from './qr.js';
 
 const title = { title: str };
@@ -402,4 +402,57 @@ const qr = {
   },
 };
 
-export const extra = { big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr };
+const panels = {
+  raw: ['rows'], // cleaned when each child is drawn
+  schema: obj({ rows: { ...list(list(obj({}, {
+    title: str, component: str, props: { type: 'object' }, list: { ...list(str), description: 'Lines with a bullet, instead of component and props' },
+    span: { type: 'number', minimum: 1, maximum: 12, description: 'Share of the row. Default 1' },
+  }))), description: 'Each row is a list of panels that stand side by side when the message has 60 columns or more' } }, title),
+  render: ({ rows }, c) => {
+    const all = rows.map((row, y) => row.map((p, x) => {
+      if ((p.list === undefined) === (p.component === undefined)) fail(`panels.rows[${y}][${x}] needs either component and props, or list`);
+      if (p.component !== undefined && !p.props) fail(`panels.rows[${y}][${x}] needs props`);
+      const { title: own, ...rest } = p.props ?? {};
+      const name = p.title ?? own;
+      return {
+        name: name === undefined ? '' : flat(clean(name)), span: p.span ?? 1,
+        draw: (w) => (p.list ? p.list.flatMap((l) => hang(`${c.g.item} `, clean(l), w)) : c.child({ component: p.component, props: p.title === undefined ? rest : p.props }, w)),
+      };
+    }));
+    const [tl, tr, bl, br] = rich(c) ? ['╭', '╮', '╰', '╯'] : ['+', '+', '+', '+'];
+    const { h, v } = marks(c);
+    /** The panels of one row in boxes, or null when one of them needs more room. */
+    const beside = (row) => {
+      const room = c.w - (row.length - 1);
+      const total = row.reduce((n, p) => n + p.span, 0);
+      const widths = row.map((p) => Math.floor((room * p.span) / total));
+      widths[widths.length - 1] += room - widths.reduce((a, b) => a + b, 0);
+      if (widths.some((w) => w - 4 < MIN_WIDTH)) return null;
+      const before = c.kept.blocks;
+      const bodies = row.map((p, i) => {
+        const lines = p.draw(widths[i] - 4);
+        return width(p.name) > widths[i] - 6 ? [...wrap(p.name, widths[i] - 4), '', ...lines] : lines;
+      });
+      // A border would be copied along with code, and a long number would break it.
+      if (c.kept.blocks > before || bodies.some((b, i) => maxWidth(b) > widths[i] - 4)) return null;
+      const tall = Math.max(...bodies.map((b) => b.length));
+      const line = (draw) => row.map((p, i) => draw(p, widths[i], i)).join(' ');
+      return [
+        line((p, w) => { const t = p.name && width(p.name) <= w - 6 ? ` ${p.name} ` : ''; return `${tl}${t && h}${t}${h.repeat(w - 2 - width(t) - (t ? 1 : 0))}${tr}`; }),
+        ...Array.from({ length: tall }, (_, y) => line((_p, w, i) => `${v} ${padEnd(bodies[i][y] ?? '', w - 4)} ${v}`)),
+        line((_p, w) => `${bl}${h.repeat(w - 2)}${br}`),
+      ];
+    };
+    const out = [];
+    let boxed = false;
+    for (const row of all) {
+      const box = c.look.charts && c.w >= 60 ? beside(row) : null;
+      const part = box ?? spaced(row.map((p) => [...(p.name ? heading(p.name, c.w, c) : []), ...p.draw(c.w)]));
+      out.push(...(out.length && !(box && boxed) ? [''] : []), ...part);
+      boxed = Boolean(box);
+    }
+    return out;
+  },
+};
+
+export const extra = { panels, big, columns, quadrant, treemap, sequence, candles, spread, branches, track, qr };

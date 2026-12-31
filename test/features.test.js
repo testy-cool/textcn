@@ -138,7 +138,7 @@ test('blocks can be combined into one message', () => {
 test('the command line knows recipes and presets', () => {
   const bin = fileURLToPath(new URL('../bin/textcn.js', import.meta.url));
   const run = (args, input = '') => spawnSync(process.execPath, [bin, ...args], { input, encoding: 'utf8' });
-  assert.equal(run(['recipes']).stdout, 'workout-tracker\ndecide\n');
+  assert.equal(run(['recipes']).stdout, 'workout-tracker\ndecide\nagents\npull-request\nstatus\nbenchmark\nstock\ntoday\nrelease\nmachine\n');
   assert.equal(JSON.parse(run(['schema', 'workout-tracker']).stdout).title, schema('workout-tracker').title);
   const example = run(['example', 'workout-tracker']).stdout;
   assert.equal(run(['render', '--preset', 'dense', '--plain'], example).stdout, `${renderRecipe('workout-tracker', workout, { preset: 'dense', plain: true })[0]}\n`);

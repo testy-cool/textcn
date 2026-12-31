@@ -1,0 +1,51 @@
+{
+  "recipe": "release",
+  "props": {
+    "version": "1.2.0",
+    "date": "31 December",
+    "numbers": [
+      {
+        "label": "COMMITS",
+        "value": 38
+      },
+      {
+        "label": "FIXES",
+        "value": 11
+      }
+    ],
+    "added": [
+      "Sign in with a link",
+      "Dark mode"
+    ],
+    "fixed": [
+      "The logo on small screens",
+      "Double emails after sign-up"
+    ],
+    "commits": [
+      {
+        "label": "Release 1.2",
+        "branch": "main"
+      },
+      {
+        "label": "Merge login",
+        "merge": "login"
+      },
+      {
+        "label": "Fix the logo",
+        "branch": "main"
+      },
+      {
+        "label": "Add password reset",
+        "branch": "login"
+      },
+      {
+        "label": "Add the login form",
+        "branch": "login"
+      },
+      {
+        "label": "First version",
+        "branch": "main"
+      }
+    ]
+  }
+}

@@ -46,7 +46,22 @@ JSON
 
 Exit status 2 means the input is wrong. The error names the field. Fix the data, do not drop the row.
 
-Recipes: `node TEXTCN/bin/textcn.js example workout-tracker` prints the input of the workout log, and `example decide` the input of a list to decide on.
+Recipes take plain data and draw a whole message. `node TEXTCN/bin/textcn.js recipes` lists them and `example NAME` prints the input of one:
+
+| The message is about | Recipe |
+| --- | --- |
+| Items to keep, fix or drop | `decide` |
+| What agents or people are doing | `agents` |
+| A pull request | `pull-request` |
+| Services that are up or down | `status` |
+| Tools or models tested on the same cases | `benchmark` |
+| A stock | `stock` |
+| One day | `today` |
+| A new version | `release` |
+| A computer | `machine` |
+| A workout log | `workout-tracker` |
+
+Leave out the optional parts you have no data for. For another mix, put components side by side with `panels`.
 
 ## Choose a component
 
@@ -77,7 +92,6 @@ Recipes: `node TEXTCN/bin/textcn.js example workout-tracker` prints the input of
 | Commits and merges | `branches` |
 | How far along something is | `track` |
 | A link to open on a phone | `qr`, only for a terminal or Discord |
-| Many items to keep, fix or drop | the recipe `decide`: groups in plain capitals, notes of a few words, one question |
 | A choice and its reasons | `decision` |
 | Release notes | `changelog` |
 | Code or commands | `annotate`, `terminal`, `endpoint`, `env`, `keys` |

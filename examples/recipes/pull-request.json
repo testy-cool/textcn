@@ -1,0 +1,48 @@
+{
+  "recipe": "pull-request",
+  "props": {
+    "title": "Filter the search results by date",
+    "number": 53,
+    "branch": "search-dates",
+    "summary": [
+      "Adds two date fields above the results",
+      "Remembers the last choice"
+    ],
+    "checks": [
+      {
+        "label": "Tests",
+        "state": "pass"
+      },
+      {
+        "label": "Types",
+        "state": "pass"
+      },
+      {
+        "label": "Screenshots",
+        "state": "fail"
+      },
+      {
+        "label": "Deploy preview",
+        "state": "wait"
+      }
+    ],
+    "files": [
+      {
+        "label": "search.tsx",
+        "added": 84,
+        "removed": 12
+      },
+      {
+        "label": "dates.ts",
+        "added": 41,
+        "removed": 0
+      },
+      {
+        "label": "search.test.ts",
+        "added": 66,
+        "removed": 3
+      }
+    ],
+    "question": "Merge with the failed screenshot check?  yes / no"
+  }
+}

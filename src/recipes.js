@@ -2,8 +2,9 @@
 // of { component, props }, or of { lines } it drew itself. c is the drawing context, so a recipe can fit the
 // width and the preset.
 import { bool, list, num, obj, oneOf, pos, str, text, whole } from './schema.js';
-import { accent, compare, fail, facts, fmt, hang, ratio, show, subtract } from './layout.js';
-import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
+import { blocks } from './blocks.js';
+import { accent, compare, fail, facts, fmt, hang, heading, ratio, show, subtract } from './layout.js';
+import { maxWidth, padEnd, padStart } from './text.js';
 import { MONTHS, markerKey, parseDate } from './time.js';
 
 const note = (body, title) => ({ component: 'frame', props: { text: body, ...(title ? { title } : {}) } });
@@ -124,17 +125,12 @@ const decide = {
     const nameOf = ({ mark, title }) => oneLine(mark && symbols ? `${mark} ${title}` : title);
     // Lines after the titles all end at the widest row, or at column 24 when the rows are shorter.
     const edge = columns ? Math.min(c.w, Math.max(24, total, maxWidth(groups.map(nameOf)) + 4)) : c.w;
-    const heading = (g) => {
-      const name = nameOf(g);
-      const left = edge - width(name) - 1;
-      return left >= 3 && c.g.rule ? [`${name} ${c.g.rule.repeat(left)}`] : wrap(name, c.w);
-    };
     const airy = columns && c.w >= 60 && !c.look.dense;
     const gap = c.look.dense ? [] : airy ? ['', ''] : [''];
-    const parts = groups.map((g, i) => [...heading(g), ...(airy ? [''] : []), ...rows[i].flatMap(row)]);
+    const parts = groups.map((g, i) => [...heading(nameOf(g), edge, c), ...(airy ? [''] : []), ...rows[i].flatMap(row)]);
     if (question) parts.push(hang(symbols ? `${c.g.now} ` : '', question, c.w));
     return [{ lines: parts.flatMap((p, i) => (i ? [...gap, ...p] : p)) }];
   },
 };
 
-export const recipes = { 'workout-tracker': workout, decide };
+export const recipes = { 'workout-tracker': workout, decide, ...blocks };

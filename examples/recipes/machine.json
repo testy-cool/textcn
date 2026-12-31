@@ -1,0 +1,64 @@
+{
+  "recipe": "machine",
+  "props": {
+    "title": "WORKSHOP PC",
+    "cpu": [
+      12,
+      18,
+      15,
+      22,
+      41,
+      64,
+      58,
+      71,
+      66,
+      49,
+      38,
+      43
+    ],
+    "memory": {
+      "used": 19.4,
+      "total": 32
+    },
+    "disk": [
+      {
+        "label": "Videos",
+        "value": 212
+      },
+      {
+        "label": "Docker",
+        "value": 96
+      },
+      {
+        "label": "Projects",
+        "value": 74
+      },
+      {
+        "label": "Photos",
+        "value": 41
+      },
+      {
+        "label": "Cache",
+        "value": 28
+      },
+      {
+        "label": "Mail",
+        "value": 9
+      }
+    ],
+    "top": [
+      {
+        "label": "Browser",
+        "value": 21
+      },
+      {
+        "label": "Docker",
+        "value": 12
+      },
+      {
+        "label": "Editor",
+        "value": 6
+      }
+    ]
+  }
+}

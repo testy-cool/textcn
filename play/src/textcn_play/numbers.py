@@ -7,7 +7,7 @@ import json
 import random
 
 # Fields that hold a quantity. Dates, days, ids and goals stay as they are.
-QUANTITIES = {"value", "values", "data", "count", "complete", "from", "to", "volume"}
+QUANTITIES = {"value", "values", "data", "count", "complete", "from", "to", "volume", "cpu", "times", "used", "added", "removed"}
 
 
 def _number(v: object) -> bool:
@@ -29,7 +29,8 @@ def _new(v: float, top: float | None) -> float:
 
 def _walk(node: object, key: str = "", top: float | None = None) -> object:
     if isinstance(node, dict):
-        limit = node["max"] if _number(node.get("max")) else None
+        limit = next((node[k] for k in ("max", "total") if _number(node.get(k))), None)
+        limit = 100 if "cpu" in node else limit
         out = {}
         for k, v in node.items():
             fraction = isinstance(v, float) and 0 <= v <= 1
@@ -61,7 +62,7 @@ def shuffled(source: str) -> str | None:
         if new.get("component") == "waterfall":  # the last bar is the sum of the others
             *steps, last = props["items"]
             last["value"] = sum(s["value"] for s in steps)
-        if new.get("component") == "candles":  # each day opens where the last one closed
+        if "candles" in props:  # each day opens where the last one closed
             price = props["candles"][0]["open"]
             for day in props["candles"]:
                 close = max(1, price + random.randint(-7, 8))

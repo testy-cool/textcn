@@ -1,6 +1,6 @@
 # textcn
 
-textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev) and adds 10 of its own, such as `treemap`, `sequence` and `qr`.
+textcn turns JSON into tables, charts, timelines and other components made of plain Unicode text. The output is meant for WhatsApp, Telegram, Discord and terminals. It adapts all 47 components of [MDXCN](https://mdxcn.dev) and adds 11 of its own, such as `treemap`, `sequence` and `qr`. Blocks put several of them on one screen.
 
 It needs Node.js 20 or newer and has no dependencies. The Hermes plugin needs Node.js 22.13 or newer.
 
@@ -44,8 +44,32 @@ $ node bin/textcn.js render examples/recipes/workout-tracker.json --preset dashb
 | `branches` | Commits and merges, like `git log --graph` |
 | `track` | Stops on a line: passed, here and ahead |
 | `qr` | A code to scan, with the link under it |
+| `panels` | Any components in boxes, side by side |
 
 When a drawing does not fit, the same data is written as a list. A QR code holds up to 271 bytes. It is drawn for a dark background. Set `"on": "light"` for a light one, or the phone sees it inverted.
+
+## Blocks
+
+A block is a whole screen made of components. You give it plain data, and it chooses the parts.
+
+| Block | Shows |
+| --- | --- |
+| `agents` | Who waits for you, who works, what is done, and how much of each limit is used |
+| `pull-request` | What it does, its checks, its files and the decision |
+| `status` | One line per service with its last days, then what went wrong |
+| `benchmark` | The best tool, how many cases each passed, time and cost |
+| `stock` | Last price, facts, candles and news |
+| `today` | Numbers, plan and to-do list |
+| `release` | Version, what changed and the commits |
+| `machine` | Processor, memory, disk and the busiest programs |
+
+```console
+$ node bin/textcn.js example machine | node bin/textcn.js render --mode terminal
+```
+
+From 60 columns the parts stand side by side in boxes. In a narrower message they follow each other under plain headings. `examples/rendered/blocks.md` shows both. Blocks are recipes, so `render --recipe` and `"recipe"` work as with `decide`.
+
+To arrange your own, use the `panels` component. Each row is a list of panels. A panel has a `title` and either `component` with `props`, or `list` for lines with a bullet. `span` makes one wider than its neighbours.
 
 ## Playground
 
