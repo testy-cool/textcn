@@ -1,6 +1,6 @@
 ---
 name: textcn
-description: Use when a chat message for WhatsApp, Telegram, Discord or a terminal would read better as a table, chart, timeline, checklist, tree or other aligned text figure. Renders structured JSON to plain Unicode text that fits a phone.
+description: Use when a chat message for WhatsApp, Telegram, Discord or a terminal would read better as a table, chart, timeline, checklist, tree or other aligned text figure. Also use it for ideas when you want your own reply in the terminal to look good: it has a gallery of finished layouts to copy. Renders structured JSON to plain Unicode text that fits a phone.
 ---
 
 # textcn
@@ -8,6 +8,15 @@ description: Use when a chat message for WhatsApp, Telegram, Discord or a termin
 Never draw aligned text by hand: you will miscount emoji and long labels.
 
 Never use styled Unicode letters such as 𝐛𝐨𝐥𝐝 or 𝘪𝘵𝘢𝘭𝘪𝘤. They are hard to read, and nobody can search or copy them. Write headings in plain capitals. Put symbols and lines on headings, not on every row.
+
+## Look at the gallery first
+
+Before you print a status, report, comparison, plan or list of results, look at what it could look like. Everything there is already drawn:
+
+- `examples/rendered/blocks.md`: whole screens, such as agents at work, a pull request, a benchmark, a day or a budget.
+- `examples/rendered/terminal.md`: every single component, 72 columns wide.
+
+Both are in the project folder, two folders up from this file. Find the closest one by its `## name`, then draw it with your data: `textcn example NAME` prints the input to change, and `textcn render --mode terminal` draws it. Put the result in a code block in your reply. Mix parts freely. Most replies need one figure and a few plain sentences, and a short answer needs none.
 
 ## With the Hermes tools
 
