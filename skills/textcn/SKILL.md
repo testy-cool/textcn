@@ -7,6 +7,8 @@ description: Use when a chat message for WhatsApp, Telegram, Discord or a termin
 
 Never draw aligned text by hand: you will miscount emoji and long labels.
 
+Never use styled Unicode letters such as 𝐛𝐨𝐥𝐝 or 𝘪𝘵𝘢𝘭𝘪𝘤. They are hard to read, and nobody can search or copy them. Write headings in plain capitals. Put symbols and lines on headings, not on every row.
+
 ## With the Hermes tools
 
 Use these when you have a tool named `textcn_render`. Do not use the command line then.
@@ -44,7 +46,7 @@ JSON
 
 Exit status 2 means the input is wrong. The error names the field. Fix the data, do not drop the row.
 
-The workout recipe: `node TEXTCN/bin/textcn.js example workout-tracker` prints its input.
+Recipes: `node TEXTCN/bin/textcn.js example workout-tracker` prints the input of the workout log, and `example decide` the input of a list to decide on.
 
 ## Choose a component
 
@@ -65,6 +67,7 @@ The workout recipe: `node TEXTCN/bin/textcn.js example workout-tracker` prints i
 | Time since or until | `timer`, `countdown` |
 | Work to do | `check`, in columns `board`, a procedure `steps` |
 | A process or hierarchy | `flow`, `tree` |
+| Many items to keep, fix or drop | the recipe `decide`: groups in plain capitals, notes of a few words, one question |
 | A choice and its reasons | `decision` |
 | Release notes | `changelog` |
 | Code or commands | `annotate`, `terminal`, `endpoint`, `env`, `keys` |

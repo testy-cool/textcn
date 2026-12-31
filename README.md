@@ -90,6 +90,16 @@ It counts distinct workout days from `days`. When that differs from `sessions`, 
 
 To compose your own message, put components and recipes in `blocks` and add `"combine": true`. New recipes go into `src/recipes.js`: a schema and a function that returns blocks.
 
+## A list to decide on
+
+The `decide` recipe groups items by what to do with them and ends in one question. Only `title` and `label` are required.
+
+```console
+$ node bin/textcn.js example decide | node bin/textcn.js render --mode terminal
+```
+
+On a narrow screen each note moves under its item. `examples/rendered/decide.md` shows both.
+
 ## Calendars
 
 `marker` is `star` (`12*`), `bracket` (`[12]`) or `circled` (`⑫`). Below 28 columns, all three become a star. ASCII mode turns circles into stars.

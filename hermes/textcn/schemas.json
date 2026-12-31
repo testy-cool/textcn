@@ -196,6 +196,73 @@
         ],
         "additionalProperties": false
       }
+    },
+    "decide": {
+      "description": "Items grouped by what to do with each one, then one question. For a list the reader has to decide on.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "What to do with these items, in one or two plain words"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": [
+                          "string",
+                          "number"
+                        ]
+                      },
+                      "note": {
+                        "type": "string",
+                        "description": "A few words"
+                      }
+                    },
+                    "required": [
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "mark": {
+                  "type": "string",
+                  "description": "One symbol before the title, such as ● or ✕. Left out in ASCII and in the accessible preset"
+                }
+              },
+              "required": [
+                "title",
+                "items"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string",
+            "description": "The one thing to answer"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "options": {

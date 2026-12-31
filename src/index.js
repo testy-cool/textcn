@@ -124,7 +124,7 @@ function draw(name, input, c) {
 function drawRecipe(name, input, c) {
   const recipe = pick(recipes, name, 'recipe');
   const props = validated(name, recipe.schema, input);
-  const body = spaced(recipe.compose(props, c).map((b) => draw(b.component, b.props, { ...c, section: true })));
+  const body = spaced(recipe.compose(props, c).map((b) => b.lines ?? draw(b.component, b.props, { ...c, section: true })));
   return props.title ? [...wrap(props.title, c.w), '', ...body] : body;
 }
 

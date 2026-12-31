@@ -24,6 +24,7 @@ for (const preset of Object.keys(PRESETS)) {
   save(`examples/rendered/preset-${preset}.md`,
     `# ${preset} preset for WhatsApp\n\n## workout-tracker recipe\n\n${renderDocument(workout, { preset }).join('\n\n')}\n\n${parts.join('\n\n')}`);
 }
+save('examples/rendered/decide.md', `# decide recipe\n\n## Terminal\n\n\`\`\`\n${renderDocument(json('examples/recipes/decide.json'), { mode: 'terminal' })[0]}\n\`\`\`\n\n## WhatsApp\n\n${renderDocument(json('examples/recipes/decide.json'))[0]}`);
 const markers = json('examples/calendar-markers.json');
 save('examples/rendered/calendar-markers.md', `# Calendar markers\n\n${[28, 24, 12].map((width) =>
   `## ${width} columns\n\n${renderDocument(markers, { width }).join('\n\n')}`).join('\n\n')}`);

@@ -1,0 +1,19 @@
+{
+  "recipe": "decide",
+  "props": {
+    "groups": [
+      { "mark": "●", "title": "KEEP", "items": [
+        { "id": 1, "label": "Search page", "note": "used every day" },
+        { "id": 2, "label": "Export to CSV", "note": "works" }
+      ] },
+      { "mark": "◐", "title": "FIX", "items": [
+        { "id": 3, "label": "Email alerts", "note": "arrive an hour late" }
+      ] },
+      { "mark": "✕", "title": "DROP", "items": [
+        { "id": 4, "label": "Old dashboard", "note": "nobody opened it since May" },
+        { "id": 10, "label": "Beta API", "note": "no users" }
+      ] }
+    ],
+    "question": "Drop 4 and 10?  yes / no"
+  }
+}

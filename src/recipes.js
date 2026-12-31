@@ -1,7 +1,9 @@
 // Recipes: one input that becomes several components in one message. compose(props, c) returns blocks
-// of { component, props }. c is the drawing context, so a recipe can fit the width and the preset.
+// of { component, props }, or of { lines } it drew itself. c is the drawing context, so a recipe can fit the
+// width and the preset.
 import { bool, list, num, obj, oneOf, pos, str, text, whole } from './schema.js';
-import { accent, compare, fail, facts, fmt, ratio, show, subtract } from './layout.js';
+import { accent, compare, fail, facts, fmt, hang, ratio, show, subtract } from './layout.js';
+import { maxWidth, padEnd, padStart, width, wrap } from './text.js';
 import { MONTHS, markerKey, parseDate } from './time.js';
 
 const note = (body, title) => ({ component: 'frame', props: { text: body, ...(title ? { title } : {}) } });
@@ -98,4 +100,41 @@ const workout = {
   },
 };
 
-export const recipes = { 'workout-tracker': workout };
+const oneLine = (v) => String(v ?? '').replace(/\n/g, ' ');
+
+const decide = {
+  description: 'Items grouped by what to do with each one, then one question. For a list the reader has to decide on.',
+  schema: obj({
+    groups: list(obj({
+      title: { ...str, description: 'What to do with these items, in one or two plain words' },
+      items: list(obj({ label: str }, { id: text, note: { ...str, description: 'A few words' } })),
+    }, { mark: { ...str, description: 'One symbol before the title, such as ● or ✕. Left out in ASCII and in the accessible preset' } })),
+  }, { title: str, question: { ...str, description: 'The one thing to answer' } }),
+  compose: ({ groups, question }, c) => {
+    const rows = groups.map((g) => g.items.map((r) => [r.id, r.label, r.note].map(oneLine)));
+    const [ids, labels, notes] = [0, 1, 2].map((i) => maxWidth(rows.flat().map((r) => r[i])));
+    const lead = ids ? ids + 2 : 0;
+    const total = 2 + lead + labels + (notes ? 3 + notes : 0);
+    const columns = c.look.charts && total <= c.w;
+    const id = (v) => (ids ? `${padStart(v, ids)}  ` : '');
+    const row = ([n, label, note]) => (columns
+      ? [`  ${id(n)}${note ? `${padEnd(label, labels)}   ${note}` : label}`]
+      : hang(id(n), label + (note ? `\n${note}` : ''), c.w));
+    const symbols = c.g.rule === '─';
+    const nameOf = ({ mark, title }) => oneLine(mark && symbols ? `${mark} ${title}` : title);
+    // Lines after the titles all end at the widest row, or at column 24 when the rows are shorter.
+    const edge = columns ? Math.min(c.w, Math.max(24, total, maxWidth(groups.map(nameOf)) + 4)) : c.w;
+    const heading = (g) => {
+      const name = nameOf(g);
+      const left = edge - width(name) - 1;
+      return left >= 3 && c.g.rule ? [`${name} ${c.g.rule.repeat(left)}`] : wrap(name, c.w);
+    };
+    const airy = columns && c.w >= 60 && !c.look.dense;
+    const gap = c.look.dense ? [] : airy ? ['', ''] : [''];
+    const parts = groups.map((g, i) => [...heading(g), ...(airy ? [''] : []), ...rows[i].flatMap(row)]);
+    if (question) parts.push(hang(symbols ? `${c.g.now} ` : '', question, c.w));
+    return [{ lines: parts.flatMap((p, i) => (i ? [...gap, ...p] : p)) }];
+  },
+};
+
+export const recipes = { 'workout-tracker': workout, decide };

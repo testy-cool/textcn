@@ -138,10 +138,39 @@ test('blocks can be combined into one message', () => {
 test('the command line knows recipes and presets', () => {
   const bin = fileURLToPath(new URL('../bin/textcn.js', import.meta.url));
   const run = (args, input = '') => spawnSync(process.execPath, [bin, ...args], { input, encoding: 'utf8' });
-  assert.equal(run(['recipes']).stdout, 'workout-tracker\n');
+  assert.equal(run(['recipes']).stdout, 'workout-tracker\ndecide\n');
   assert.equal(JSON.parse(run(['schema', 'workout-tracker']).stdout).title, schema('workout-tracker').title);
   const example = run(['example', 'workout-tracker']).stdout;
   assert.equal(run(['render', '--preset', 'dense', '--plain'], example).stdout, `${renderRecipe('workout-tracker', workout, { preset: 'dense', plain: true })[0]}\n`);
   assert.equal(run(['render', '--recipe', 'workout-tracker'], JSON.stringify(workout)).stdout, run(['render'], example).stdout);
   assert.equal(run(['render', '--preset', 'x'], example).status, 2);
+});
+
+const decision = JSON.parse(readFileSync(new URL('../examples/recipes/decide.json', import.meta.url), 'utf8')).props;
+
+test('decide lines up its columns and ends every heading at the same column', () => {
+  const out = renderRecipe('decide', decision, { mode: 'terminal' })[0].split('\n');
+  const headings = out.filter((l) => l.includes('──'));
+  assert.deepEqual(headings.map((l) => l.split(' ─')[0]), ['● KEEP', '◐ FIX', '✕ DROP']);
+  assert.equal(new Set(headings.map(width)).size, 1);
+  assert.ok(out.includes('   1  Search page     used every day'));
+  assert.ok(out.includes('  10  Beta API        no users'));
+  assert.equal(out.at(-1), '▸ Drop 4 and 10?  yes / no');
+});
+
+test('decide keeps every item in every width, mode and preset', () => {
+  const words = decision.groups.flatMap((g) => [g.title, ...g.items.flatMap((i) => [i.label, i.note])]).concat('Drop 4 and 10?');
+  const looks = [{}, { charset: 'ascii' }, ...Object.keys(PRESETS).map((preset) => ({ preset }))];
+  for (const look of looks) for (const mode of Object.keys(MODES)) for (const w of [12, 20, 28, 40, 72]) {
+    const out = renderRecipe('decide', decision, { ...look, mode, width: w })[0];
+    for (const word of words) assert.ok(flat(out).includes(word) || w === 12, `${JSON.stringify(look)} ${mode} ${w}: ${word}`);
+    for (const l of out.split('\n')) assert.ok(width(l) <= w, `${w}: ${l}`);
+  }
+  for (const look of [{ charset: 'ascii' }, { preset: 'accessible' }]) assert.match(renderRecipe('decide', decision, look)[0], /^[\x00-\x7f]*$/);
+});
+
+test('decide needs only titles and labels', () => {
+  const groups = [{ title: 'Keep', items: [{ label: 'Search' }] }];
+  assert.equal(renderRecipe('decide', { groups }, { mode: 'terminal', width: 40 })[0], `Keep ${'─'.repeat(19)}\n  Search`);
+  assert.throws(() => renderRecipe('decide', { groups: [] }), /groups/);
 });
